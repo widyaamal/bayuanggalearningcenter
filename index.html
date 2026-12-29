@@ -250,7 +250,9 @@
             </div>
         </section>
     </main>
-
+<span id="cloud-sync-badge" class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-soft text-olive font-semibold border border-sage/30">
+       Menghubungkan...
+   </span>
     <!-- Footer -->
     <footer class="mt-auto py-5 text-center text-xs text-gray-500 border-t border-sage/20 bg-white/60 no-print">
         &copy; 2026 <strong>Bayuangga Learning Center</strong> • Jl. Taman Tirta Blok OO, Probolinggo
@@ -563,6 +565,107 @@
     <!-- LOGIKA JAVASCRIPT                              -->
     <!-- ============================================== -->
     <script>
+        <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bayuangga-learning-center';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudReady = false;
+
+        function setSyncBadge(text, ok = true) {
+            const el = document.getElementById('cloud-sync-badge');
+            if (!el) return;
+            el.textContent = text;
+            el.className = ok
+                ? 'ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200'
+                : 'ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200';
+        }
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    setSyncBadge('Mode Lokal (Offline)', false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+                cloudReady = true;
+                setSyncBadge('Tersinkron Online', true);
+
+                // Dengarkan perubahan data siswa secara real-time di semua HP
+                const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                onSnapshot(studentsCol, (snapshot) => {
+                    if (snapshot.empty) {
+                        if (typeof window.students !== 'undefined' && window.students.length > 0) {
+                            window.students.forEach(s => {
+                                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', s.id), s);
+                            });
+                        }
+                        return;
+                    }
+                    const cloudList = [];
+                    snapshot.forEach(docSnap => cloudList.push(docSnap.data()));
+                    cloudList.sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+                    window.students = cloudList;
+                    if (typeof window.refreshActiveView === 'function') {
+                        window.refreshActiveView();
+                    }
+                }, (err) => {
+                    console.error('Error snapshot siswa:', err);
+                    setSyncBadge('Gagal Sinkron', false);
+                });
+
+                // Dengarkan perubahan PIN Guru secara real-time
+                const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general');
+                onSnapshot(settingsDoc, (snap) => {
+                    if (snap.exists() && snap.data().teacherPin) {
+                        window.remoteTeacherPin = snap.data().teacherPin;
+                    }
+                });
+            } catch (e) {
+                console.error('Inisialisasi cloud gagal:', e);
+                setSyncBadge('Mode Lokal (Offline)', false);
+            }
+        }
+
+        window.cloudSaveAllStudents = async function (list) {
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                for (const s of list) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', s.id), s);
+                }
+            } catch (e) {
+                console.error('Gagal simpan ke cloud:', e);
+            }
+        };
+
+        window.cloudSaveTeacherPin = async function (pin) {
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general'), { teacherPin: pin }, { merge: true });
+            } catch (e) {
+                console.error('Gagal simpan PIN ke cloud:', e);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', initCloudSync);
+    </script>
         const STORAGE_KEY = 'bayuangga_lc_data_v1';
         const LOGO_STORAGE_KEY = 'bayuangga_lc_custom_logo_v1';
         const TEACHER_PIN_KEY = 'bayuangga_lc_teacher_pin_v1';
