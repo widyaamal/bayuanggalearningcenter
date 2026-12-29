@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayuangga Learning Center - Absensi & Hasil Pembelajaran</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        olive: {
+                            DEFAULT: '#556B2F',
+                            dark: '#3f5022',
+                            light: '#6d8a3c',
+                        },
+                        sage: {
+                            DEFAULT: '#8FBC8F',
+                            light: '#e8f1e8',
+                            soft: '#f2f7f2',
+                        },
+                        amberbrand: {
+                            DEFAULT: '#F5A623',
+                            dark: '#d48a10',
+                            light: '#fff6e5',
+                        },
+                        cream: '#FAF9F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF9F5;
+            color: #2d3726;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e5e7eb !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Header & Identitas -->
+    <header class="bg-white border-b border-sage/30 shadow-sm sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Nama Lembaga -->
+                <div class="flex items-center gap-3.5">
+                    <div class="relative group w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cream border border-sage/40 flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1 cursor-pointer"
+                         onclick="triggerLogoUpload()" title="Klik untuk ganti logo">
+                        <img id="app-logo-img"
+                             src="44918291.png" 
+                             alt="Logo Bayuangga Learning Center" 
+                             class="w-full h-full object-contain rounded-xl"
+                             onerror="this.style.display='none'; document.getElementById('svg-logo-fallback').classList.remove('hidden');">
+                        <svg id="svg-logo-fallback" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="60" cy="24" r="9" fill="#F5A623"/>
+                            <path d="M60 8V12M60 36V40M44 24H48M72 24H76M48.7 12.7L51.5 15.5M68.5 32.5L71.3 35.3M71.3 12.7L68.5 15.5M51.5 32.5L48.7 35.3" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M60 44C48 34 38 40 34 50C44 50 52 52 60 60C68 52 76 50 86 50C82 40 72 34 60 44Z" fill="#8FBC8F"/>
+                            <path d="M40 38C36 32 30 34 28 40C34 42 38 44 42 48" stroke="#556B2F" stroke-width="2.5" fill="#F5A623"/>
+                            <path d="M80 38C84 32 90 34 92 40C86 42 82 44 78 48" stroke="#556B2F" stroke-width="2.5" fill="#F5A623"/>
+                            <circle cx="60" cy="48" r="5" fill="#556B2F"/>
+                            <path d="M60 78V58M60 64L46 53M60 64L74 53" stroke="#556B2F" stroke-width="5" stroke-linecap="round"/>
+                            <path d="M22 78C34 73 48 74 60 84C72 74 86 73 98 78V92C86 87 72 88 60 96C48 88 34 87 22 92V78Z" fill="#FFF8E7" stroke="#556B2F" stroke-width="3" stroke-linejoin="round"/>
+                            <path d="M60 84V96" stroke="#556B2F" stroke-width="2.5"/>
+                            <path d="M16 98H104" stroke="#556B2F" stroke-width="3" stroke-linecap="round"/>
+                            <text x="60" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#556B2F">BAYUANGGA</text>
+                        </svg>
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center rounded-xl no-print">
+                            <i data-lucide="camera" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-olive tracking-tight leading-tight">
+                            Bayuangga Learning Center
+                        </h1>
+                        <p class="text-xs sm:text-sm text-gray-600 flex items-center gap-1 mt-0.5">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amberbrand shrink-0"></i>
+                            <span>Jl. Taman Tirta Blok OO, Probolinggo</span>
+                        </p>
+                    </div>
+                </div>
+                <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                <!-- Tombol Switch Mode & Tanggal -->
+                <div class="flex flex-wrap items-center gap-2 bg-sage-soft p-1.5 rounded-xl border border-sage/30">
+                    <input type="date" id="guru-date-picker" onchange="renderGuruView()"
+                           class="hidden px-3 py-1.5 rounded-lg border border-sage/40 bg-white text-xs sm:text-sm font-semibold text-olive focus:outline-none">
+                    <button id="tab-ortu" onclick="switchMode('ortu')" 
+                            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-olive text-white shadow-sm">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Portal Orang Tua</span>
+                    </button>
+                    <button id="tab-guru" onclick="switchMode('guru')"
+                            class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-olive hover:bg-white/60">
+                        <i data-lucide="lock" id="tab-guru-icon" class="w-4 h-4"></i>
+                        <span>Panel Guru</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ============================================== -->
+        <!-- MODE 1: DASHBOARD GURU / ADMIN (TERKUNCI PIN)  -->
+        <!-- ============================================== -->
+        <section id="view-guru" class="hidden space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-sage/30 shadow-sm">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-olive">Panel Absensi & Perkembangan Siswa</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">Kelola kehadiran per pertemuan (tidak otomatis setiap hari), mapel les privat, nomor wali murid, SPP, dan catatan belajar.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openChangeTeacherPinModal()"
+                            class="flex items-center gap-2 bg-cream hover:bg-sage-light text-olive font-semibold px-3.5 py-2.5 rounded-xl border border-sage/40 shadow-sm transition-all text-sm">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>Ubah PIN Guru</span>
+                    </button>
+                    <button onclick="triggerLogoUpload()"
+                            class="flex items-center gap-2 bg-sage-light hover:bg-sage/30 text-olive font-semibold px-3.5 py-2.5 rounded-xl border border-sage/40 shadow-sm transition-all text-sm">
+                        <i data-lucide="image-plus" class="w-4 h-4"></i>
+                        <span>Ganti Logo</span>
+                    </button>
+                    <button onclick="logoutTeacher()"
+                            class="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 font-semibold px-3.5 py-2.5 rounded-xl border border-red-200 shadow-sm transition-all text-sm">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Kunci</span>
+                    </button>
+                    <button onclick="openAddStudentModal('guru')" 
+                            class="flex items-center gap-2 bg-amberbrand hover:bg-amberbrand-dark text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all transform active:scale-95 text-sm">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>+ Tambah Anak Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="guru-stats-grid" class="grid grid-cols-2 md:grid-cols-6 gap-3 sm:gap-4"></div>
+
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="guru-search" oninput="renderGuruView()" 
+                           placeholder="Cari nama anak, mapel, atau orang tua..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-sage/40 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive">
+                </div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="filter" class="w-4 h-4 text-olive hidden sm:block"></i>
+                    <select id="guru-class-filter" onchange="renderGuruView()"
+                            class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-sage/40 bg-white text-sm font-medium text-olive focus:outline-none focus:ring-2 focus:ring-olive/30">
+                        <option value="ALL">Semua Kelas / Program</option>
+                        <option value="Calistung A">Calistung A</option>
+                        <option value="Calistung B">Calistung B</option>
+                        <option value="Bimbel SD">Bimbel SD</option>
+                        <option value="Bahasa Inggris">Bahasa Inggris</option>
+                        <option value="Les Privat">Les Privat</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-sage/30 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-sage-soft border-b border-sage/30 text-olive text-xs uppercase tracking-wider">
+                                <th class="px-5 py-3.5 font-bold">Nama Anak, Kelas & Pertemuan</th>
+                                <th class="px-5 py-3.5 font-bold">Orang Tua / Wali</th>
+                                <th class="px-5 py-3.5 font-bold text-center">Status Pembayaran</th>
+                                <th class="px-5 py-3.5 font-bold text-center">Absensi Tanggal Dipilih</th>
+                                <th class="px-5 py-3.5 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guru-student-list" class="divide-y divide-gray-100 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="guru-empty-state" class="hidden py-12 text-center">
+                    <i data-lucide="search-x" class="w-10 h-10 text-gray-300 mx-auto mb-2"></i>
+                    <p class="text-gray-500 font-medium">Tidak ada data anak yang sesuai pencarian.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- MODE 2: PORTAL ORANG TUA (DEFAULT HALAMAN)     -->
+        <!-- ============================================== -->
+        <section id="view-ortu" class="space-y-6">
+            <!-- Bagian Pilih Nama Anak -->
+            <div id="ortu-selector-section" class="space-y-5">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-sage/30 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-olive">Portal Wali Murid & Les Privat</h2>
+                        <p class="text-sm text-gray-500 mt-0.5">Pilih nama ananda untuk melihat jumlah pertemuan, absensi, hasil belajar, serta bagian yang perlu dilatih di rumah.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+                        <div class="relative w-full sm:w-64">
+                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="ortu-search" oninput="renderOrtuStudentCards()" 
+                                   placeholder="Cari nama anak / mapel..."
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-sage/40 bg-cream text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+                        </div>
+                        <button onclick="openAddStudentModal('ortu')"
+                                class="flex items-center justify-center gap-2 bg-amberbrand hover:bg-amberbrand-dark text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition text-sm whitespace-nowrap">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Daftar Murid Baru</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="ortu-student-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Bagian Detail Laporan Anak -->
+            <div id="ortu-report-section" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                    <button onclick="closeOrtuReport()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-sage/40 text-olive text-sm font-bold hover:bg-sage-soft transition shadow-sm">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Daftar Anak</span>
+                    </button>
+                    <button onclick="window.print()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amberbrand hover:bg-amberbrand-dark text-white text-sm font-bold transition shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak Ringkasan Laporan</span>
+                    </button>
+                </div>
+                <div id="ortu-report-content" class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-sm print-shadow-none space-y-6"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-gray-500 border-t border-sage/20 bg-white/60 no-print">
+        &copy; 2026 <strong>Bayuangga Learning Center</strong> • Jl. Taman Tirta Blok OO, Probolinggo
+        <span id="cloud-sync-badge" class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-soft text-olive font-semibold border border-sage/30">
+            Menghubungkan...
+        </span>
+    </footer>
+
+    <!-- ============================================== -->
+    <!-- LOGIKA JAVASCRIPT + SINKRONISASI CLOUD         -->
+    <!-- ============================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bayuangga-learning-center';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudReady = false;
+        let unsubStudents = null;
+
+        function setSyncBadge(text, ok = true) {
+            const el = document.getElementById('cloud-sync-badge');
+            if (!el) return;
+            el.textContent = text;
+            el.className = ok
+                ? 'ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200'
+                : 'ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200';
+        }
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    setSyncBadge('Mode Lokal (Offline)', false);
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+                cloudReady = true;
+                setSyncBadge('Tersinkron Online', true);
+
+                // Dengarkan perubahan data siswa secara real-time di semua HP
+                const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                unsubStudents = onSnapshot(studentsCol, (snapshot) => {
+                    if (snapshot.empty) {
+                        // Inisialisasi data awal ke cloud jika masih kosong
+                        if (typeof window.students !== 'undefined' && window.students.length > 0) {
+                            window.students.forEach(s => {
+                                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', s.id), s);
+                            });
+                        }
+                        return;
+                    }
+                    const cloudList = [];
+                    snapshot.forEach(docSnap => {
+                        cloudList.push(docSnap.data());
+                    });
+                    // Urutkan terbaru di atas berdasarkan id/nama
+                    cloudList.sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+                    window.students = cloudList;
+                    if (typeof window.refreshActiveView === 'function') {
+                        window.refreshActiveView();
+                    }
+                }, (err) => {
+                    console.error('Error snapshot siswa:', err);
+                    setSyncBadge('Gagal Sinkron', false);
+                });
+
+                // Dengarkan perubahan PIN Guru secara real-time
+                const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general');
+                onSnapshot(settingsDoc, (snap) => {
+                    if (snap.exists() && snap.data().teacherPin) {
+                        window.remoteTeacherPin = snap.data().teacherPin;
+                    }
+                }, (err) => {
+                    console.error('Error snapshot settings:', err);
+                });
+            } catch (e) {
+                console.error('Inisialisasi cloud gagal:', e);
+                setSyncBadge('Mode Lokal (Offline)', false);
+            }
+        }
+
+        // Ekspor fungsi simpan ke global window agar bisa dipanggil script utama
+        window.cloudSaveAllStudents = async function (list) {
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                for (const s of list) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', s.id), s);
+                }
+            } catch (e) {
+                console.error('Gagal simpan ke cloud:', e);
+            }
+        };
+
+        window.cloudSaveTeacherPin = async function (pin) {
+            if (!cloudReady || !currentUser || !db) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general'), { teacherPin: pin }, { merge: true });
+            } catch (e) {
+                console.error('Gagal simpan PIN ke cloud:', e);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
+        });
+    </script>
+    <script>
+        const STORAGE_KEY = 'bayuangga_lc_data_v1';
+        const LOGO_STORAGE_KEY = 'bayuangga_lc_custom_logo_v1';
+        const TEACHER_PIN_KEY = 'bayuangga_lc_teacher_pin_v1';
+        const DEFAULT_LOGO_SRC = '44918291.png';
+
+        window.students = [];
+        let students = window.students;
+        let selectedOrtuStudentId = null;
+        let isTeacherAuthenticated = false;
+        let currentModalSource = 'guru';
+        const unlockedPaymentIds = new Set();
+
+        const defaultStudents = [
+            {
+                id: 's1',
+                fullName: 'Asyifa Putri Salsabila',
+                nickname: 'Caca',
+                className: 'Calistung A',
+                subjects: 'Membaca & Menulis',
+                parentName: 'Bunda Caca',
+                parentPhone: '082330145891',
+                targetMeetings: 12,
+                paymentStatus: 'Sudah Aktif',
+                attendance: {},
+                learnings: [],
+                payments: []
+            },
+            {
+                id: 's2',
+                fullName: 'Bima Pratama Wijaya',
+                nickname: 'Bima',
+                className: 'Les Privat',
+                subjects: 'Matematika SD',
+                parentName: 'Bapak Hendra Wijaya',
+                parentPhone: '081234567802',
+                targetMeetings: 12,
+                paymentStatus: 'Sudah Aktif',
+                attendance: {},
+                learnings: [],
+                payments: []
+            }
+        ];
+
+        window.refreshActiveView = function () {
+            students = window.students;
+            const guruView = document.getElementById('view-guru');
+            if (guruView && !guruView.classList.contains('hidden')) {
+                renderGuruView();
+            } else if (selectedOrtuStudentId) {
+                renderOrtuReport(selectedOrtuStudentId);
+            } else {
+                renderOrtuStudentCards();
+            }
+        };
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                students = raw ? JSON.parse(raw) : defaultStudents;
+                if (!Array.isArray(students) || students.length === 0) {
+                    students = defaultStudents;
+                }
+            } catch (e) {
+                students = defaultStudents;
+            }
+            window.students = students;
+        }
+
+        function saveData() {
+            window.students = students;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {
+                console.error('Gagal menyimpan data lokal:', e);
+            }
+            if (typeof window.cloudSaveAllStudents === 'function') {
+                window.cloudSaveAllStudents(students);
+            }
+        }
+
+        function triggerLogoUpload() {
+        function getTeacherPin() {
+            return window.remoteTeacherPin || localStorage.getItem(TEACHER_PIN_KEY) || '1234';
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+        function handleChangeTeacherPin(e) {
+            e.preventDefault();
+            const newPin = document.getElementById('new-teacher-pin-input').value.trim();
+            if (newPin.length < 4) return;
+            localStorage.setItem(TEACHER_PIN_KEY, newPin);
+            window.remoteTeacherPin = newPin;
+            if (typeof window.cloudSaveTeacherPin === 'function') {
+                window.cloudSaveTeacherPin(newPin);
+            }
+            closeChangeTeacherPinModal();
+            showToast('PIN Guru berhasil diperbarui & disinkronkan!');
+        }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderOrtuStudentCards() {
+            document.getElementById('ortu-selector-section').classList.remove('hidden');
+            document.getElementById('ortu-report-section').classList.add('hidden');
+
+            const search = (document.getElementById('ortu-search')?.value || '').toLowerCase().trim();
+            const filtered = students.filter(s =>
+                s.fullName.toLowerCase().includes(search) ||
+                s.nickname.toLowerCase().includes(search) ||
+                s.className.toLowerCase().includes(search) ||
+                (s.subjects || '').toLowerCase().includes(search)
+            );
+
+            const container = document.getElementById('ortu-student-cards');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-sage/30 text-gray-500 text-sm">
+                        Nama anak tidak ditemukan. Coba kata kunci lain atau klik <strong>Daftar Murid Baru</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => {
+                const stats = calculateAttendanceStats(s);
+                return `
+                    <div onclick="openOrtuReport('${s.id}')"
+                         class="group bg-white p-5 rounded-2xl border border-sage/30 shadow-sm hover:border-olive hover:shadow-md transition cursor-pointer">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-sage-light text-olive font-extrabold text-lg flex items-center justify-center shrink-0">
+                                    ${s.nickname.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 group-hover:text-olive transition">${s.fullName}</h3>
+                                    <p class="text-xs font-semibold text-amberbrand-dark mt-0.5">${s.className}</p>
+                                </div>
+                            </div>
+                        </div>
+                        ${s.subjects ? `<p class="text-xs text-gray-500 mt-3">Mapel: <span class="font-medium text-gray-700">${s.subjects}</span></p>` : ''}
+                        <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+                            <div class="flex flex-col gap-1">
+                                <span class="font-semibold text-gray-600">
+                                    Pertemuan: <strong class="text-olive">${stats.total}/${stats.target}</strong> • Hadir: <strong class="text-green-700">${stats.percent}%</strong>
+                                </span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400">
+                                    <i data-lucide="lock" class="w-3 h-3"></i>
+                                    Status pembayaran bersifat privat
+                                </span>
+                            </div>
+                            <span class="font-bold text-olive flex items-center gap-1 group-hover:translate-x-0.5 transition">
+                                Lihat Laporan <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function calculateAttendanceStats(student) {
+            const entries = Object.values(student.attendance || {});
+            const total = entries.length;
+            const target = Math.max(1, Number(student.targetMeetings || 12));
+            const remaining = Math.max(0, target - total);
+            const hadir = entries.filter(v => v === 'Hadir').length;
+            const izin = entries.filter(v => v === 'Izin').length;
+            const sakit = entries.filter(v => v === 'Sakit').length;
+            const alpha = entries.filter(v => v === 'Alpha').length;
+            const percent = total > 0 ? Math.round((hadir / total) * 100) : 0;
+            return { total, target, remaining, hadir, izin, sakit, alpha, percent };
+        }
+
+        function openOrtuReport(studentId) {
+            selectedOrtuStudentId = studentId;
+            renderOrtuReport(studentId);
+        }
+
+        function verifyParentPaymentAccess(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+            const input = document.getElementById('pin-ortu-input');
+            const errEl = document.getElementById('pin-ortu-error');
+            const entered = (input ? input.value : '').replace(/\D/g, '').trim();
+            const phoneDigits = (s.parentPhone || '').replace(/\D/g, '');
+            const expectedPin = phoneDigits.length >= 4 ? phoneDigits.slice(-4) : '1234';
+
+            if (entered === expectedPin) {
+                unlockedPaymentIds.add(studentId);
+                renderOrtuReport(studentId);
+                showToast('Akses privat wali murid berhasil diverifikasi.');
+            } else {
+                if (errEl) {
+                    errEl.textContent = phoneDigits.length >= 4
+                        ? '4 digit terakhir No. HP wali murid tidak sesuai.'
+                        : 'PIN tidak sesuai (gunakan 1234 jika No. HP belum diisi).';
+                    errEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        function closeOrtuReport() {
+            selectedOrtuStudentId = null;
+            renderOrtuStudentCards();
+        }
+
+        function renderOrtuReport(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return closeOrtuReport();
+
+            document.getElementById('ortu-selector-section').classList.add('hidden');
+            document.getElementById('ortu-report-section').classList.remove('hidden');
+
+            const stats = calculateAttendanceStats(s);
+
+            const attRows = Object.entries(s.attendance || {})
+                .sort((a, b) => b[0].localeCompare(a[0]))
+                .map(([date, status]) => `
+                    <div class="flex items-center justify-between py-2.5 border-b border-gray-100 last:border-0">
+                        <span class="text-sm text-gray-700 font-medium">${formatDateID(date)}</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border ${getStatusStyle(status)}">${status}</span>
+                    </div>
+                `).join('') || `<p class="text-sm text-gray-400 py-3">Belum ada riwayat absensi.</p>`;
+
+            const learnCards = [...(s.learnings || [])]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(l => `
+                    <div class="p-4 rounded-2xl bg-cream border border-sage/30 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-gray-500 flex items-center gap-1">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-olive"></i> ${formatDateID(l.date)}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberbrand-light text-amberbrand-dark border border-amberbrand/30">
+                                ${l.grade}
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-olive text-sm sm:text-base">${l.subject}</h4>
+                        <p class="text-sm text-gray-700 leading-relaxed">${l.note}</p>
+                        ${l.practiceArea ? `
+                            <div class="mt-2 p-2.5 rounded-xl bg-amberbrand-light/70 border border-amberbrand/30 text-xs text-gray-800">
+                                <span class="font-bold text-amberbrand-dark">Perlu Dilatih di Rumah:</span> ${l.practiceArea}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('') || `<p class="text-sm text-gray-400 py-3">Belum ada laporan hasil pembelajaran.</p>`;
+
+            document.getElementById('ortu-report-content').innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-sage/30">
+                    <div>
+                        <p class="text-xs font-bold text-amberbrand-dark uppercase tracking-wider">Bayuangga Learning Center • Jl. Taman Tirta Blok OO, Probolinggo</p>
+                        <h2 class="text-2xl font-extrabold text-olive mt-1">${s.fullName}</h2>
+                        <div class="flex flex-wrap items-center gap-3 mt-2 text-xs sm:text-sm text-gray-600">
+                            <span class="px-2.5 py-0.5 rounded-full bg-sage-light text-olive font-bold">${s.className}</span>
+                            ${s.subjects ? `<span class="px-2.5 py-0.5 rounded-full bg-amberbrand-light text-amberbrand-dark font-semibold">Mapel: ${s.subjects}</span>` : ''}
+                            <span>Orang Tua: <strong>${s.parentName}</strong></span>
+                            ${
+                                unlockedPaymentIds.has(s.id)
+                                ? `<div class="inline-flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${getPaymentBadgeStyle(getPaymentStatus(s))}">
+                                            <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                                            Pembayaran: ${getPaymentStatus(s)}
+                                        </span>
+                                        <button type="button" onclick="openLatestReceiptForParent('${s.id}')"
+                                                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-olive text-white hover:bg-olive-dark transition no-print">
+                                            <i data-lucide="receipt" class="w-3 h-3"></i>
+                                            Nota SPP
+                                        </button>
+                                   </div>`
+                                : `<div class="inline-flex flex-wrap items-center gap-2 bg-sage-soft border border-sage/40 rounded-xl px-2.5 py-1.5 no-print">
+                                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-olive">
+                                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                            Status Pembayaran (Privat):
+                                        </span>
+                                        <input id="pin-ortu-input" type="password" maxlength="4" inputmode="numeric"
+                                               placeholder="4 digit akhir HP"
+                                               onkeydown="if(event.key==='Enter'){verifyParentPaymentAccess('${s.id}');}"
+                                               class="w-28 px-2 py-1 text-xs rounded-lg border border-sage/50 bg-white focus:outline-none focus:ring-2 focus:ring-olive/30">
+                                        <button type="button" onclick="verifyParentPaymentAccess('${s.id}')"
+                                                class="px-2.5 py-1 rounded-lg bg-olive hover:bg-olive-dark text-white text-xs font-bold transition">
+                                            Buka
+                                        </button>
+                                        <span id="pin-ortu-error" class="hidden w-full text-[11px] font-medium text-red-600"></span>
+                                   </div>`
+                            }
+                        </div>
+                    </div>
+                    <div class="bg-green-50 border border-green-200 rounded-2xl px-5 py-3 text-center shrink-0">
+                        <p class="text-xs font-semibold text-green-700">Persentase Kehadiran</p>
+                        <p class="text-3xl font-extrabold text-green-800">${stats.percent}%</p>
+                        <p class="text-[11px] font-semibold text-olive mt-1">
+                            ${stats.total}/${stats.target} Pertemuan (Sisa: ${stats.remaining})
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="bg-olive/10 rounded-xl p-3 text-center border border-olive/20">
+                        <p class="text-xs text-olive font-semibold">Total Pertemuan</p>
+                        <p class="text-xl font-extrabold text-olive">${stats.total} / ${stats.target}</p>
+                    </div>
+                    <div class="bg-green-50/70 rounded-xl p-3 text-center border border-green-100">
+                        <p class="text-xs text-green-700 font-semibold">Hadir</p>
+                        <p class="text-xl font-extrabold text-green-800">${stats.hadir}</p>
+                    </div>
+                    <div class="bg-blue-50/70 rounded-xl p-3 text-center border border-blue-100">
+                        <p class="text-xs text-blue-700 font-semibold">Izin</p>
+                        <p class="text-xl font-extrabold text-blue-800">${stats.izin}</p>
+                    </div>
+                    <div class="bg-yellow-50/70 rounded-xl p-3 text-center border border-yellow-100">
+                        <p class="text-xs text-yellow-700 font-semibold">Sakit</p>
+                        <p class="text-xl font-extrabold text-yellow-800">${stats.sakit}</p>
+                    </div>
+                    <div class="bg-red-50/70 rounded-xl p-3 text-center border border-red-100">
+                        <p class="text-xs text-red-700 font-semibold">Alpha</p>
+                        <p class="text-xl font-extrabold text-red-800">${stats.alpha}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div class="lg:col-span-3 space-y-4">
+                        <h3 class="text-base font-extrabold text-olive flex items-center gap-2">
+                            <i data-lucide="book-open-check" class="w-5 h-5 text-amberbrand"></i>
+                            <span>Hasil Pembelajaran Terbaru</span>
+                        </h3>
+                        <div class="space-y-3">${learnCards}</div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-4">
+                        <h3 class="text-base font-extrabold text-olive flex items-center gap-2">
+                            <i data-lucide="calendar-check" class="w-5 h-5 text-amberbrand"></i>
+                            <span>Riwayat Kehadiran</span>
+                        </h3>
+                        <div class="bg-cream/60 rounded-2xl p-4 border border-sage/30">
+                            ${attRows}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function openAddLearningModal(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+            document.getElementById('learning-student-id').value = s.id;
+            document.getElementById('learning-student-name').textContent = `${s.fullName} (${s.className})`;
+            document.getElementById('learning-date').value = document.getElementById('guru-date-picker').value || getTodayStr();
+            document.getElementById('modal-add-learning').classList.remove('hidden');
+        }
+
+        function closeAddLearningModal() {
+            document.getElementById('modal-add-learning').classList.add('hidden');
+            document.getElementById('form-add-learning').reset();
+        }
+
+        function handleAddLearning(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('learning-student-id').value;
+            const date = document.getElementById('learning-date').value;
+            const grade = document.getElementById('learning-grade').value;
+            const subject = document.getElementById('learning-subject').value.trim();
+            const note = document.getElementById('learning-note').value.trim();
+            const practiceArea = document.getElementById('learning-practice').value.trim();
+
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+            if (!s.learnings) s.learnings = [];
+            s.learnings.unshift({
+                id: 'l' + Date.now(),
+                date,
+                subject,
+                grade,
+                note,
+                practiceArea
+            });
+            saveData();
+            closeAddLearningModal();
+            showToast(`Laporan belajar untuk ${s.nickname} berhasil disimpan!`);
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        function openPaymentModal(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+            document.getElementById('payment-student-id').value = s.id;
+            document.getElementById('payment-student-name').textContent = `${s.fullName} • ${s.className}`;
+            document.getElementById('pay-date').value = getTodayStr();
+            document.getElementById('pay-period').value = '';
+            document.getElementById('pay-amount').value = '';
+            document.getElementById('pay-note').value = '';
+            renderPaymentHistory(s);
+            document.getElementById('modal-payment').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePaymentModal() {
+            document.getElementById('modal-payment').classList.add('hidden');
+        }
+
+        function renderPaymentHistory(s) {
+            const listEl = document.getElementById('payment-history-list');
+            const payments = s.payments || [];
+            if (payments.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-400 italic py-2">Belum ada riwayat pembayaran SPP tercatat.</p>`;
+                return;
+            }
+            listEl.innerHTML = payments.map(p => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-sage-soft/60 border border-sage/30">
+                    <div>
+                        <p class="font-bold text-sm text-olive">${p.period}</p>
+                        <p class="text-xs text-gray-600">${formatRupiah(p.amount)} • ${p.method} • ${formatDateID(p.date)}</p>
+                        <p class="text-[11px] text-gray-500">No. Nota: ${p.receiptNo}</p>
+                    </div>
+                    <button type="button" onclick="openReceiptModal('${s.id}', '${p.id}')"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-olive hover:bg-olive-dark text-white text-xs font-bold transition shrink-0">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Nota</span>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function handleSavePayment(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('payment-student-id').value;
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+
+            if (!s.payments) s.payments = [];
+            const payment = {
+                id: 'p' + Date.now(),
+                receiptNo: 'BLC-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-4),
+                period: document.getElementById('pay-period').value.trim(),
+                amount: Number(document.getElementById('pay-amount').value),
+                date: document.getElementById('pay-date').value,
+                method: document.getElementById('pay-method').value,
+                note: document.getElementById('pay-note').value.trim()
+            };
+            s.payments.unshift(payment);
+            s.paymentStatus = 'Sudah Aktif';
+            saveData();
+            renderPaymentHistory(s);
+            renderGuruView();
+            showToast(`Pembayaran SPP ${s.nickname} (${payment.period}) tersimpan!`);
+            openReceiptModal(s.id, payment.id);
+        }
+
+        function openLatestReceiptForParent(studentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s || !s.payments || s.payments.length === 0) {
+                showToast('Belum ada nota pembayaran SPP yang tercatat oleh guru.', 'info');
+                return;
+            }
+            openReceiptModal(studentId, s.payments[0].id);
+        }
+
+        function openReceiptModal(studentId, paymentId) {
+            const s = students.find(st => st.id === studentId);
+            if (!s) return;
+            const p = (s.payments || []).find(item => item.id === paymentId);
+            if (!p) return;
+
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_SRC;
+            document.getElementById('receipt-print-area').innerHTML = `
+                <div class="text-center border-b-2 border-dashed border-sage/50 pb-4">
+                    <img src="${savedLogo}" alt="Logo" class="w-12 h-12 object-contain mx-auto mb-2 rounded-lg"
+                         onerror="this.style.display='none'">
+                    <h2 class="text-lg font-extrabold text-olive tracking-tight">Bayuangga Learning Center</h2>
+                    <p class="text-[11px] text-gray-500">Jl. Taman Tirta Blok OO, Probolinggo</p>
+                    <p class="mt-2 inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                        NOTA PEMBAYARAN SPP • LUNAS
+                    </p>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-gray-500">No. Nota</span><span class="font-bold">${p.receiptNo}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Tanggal Bayar</span><span class="font-semibold">${formatDateID(p.date)}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Nama Siswa</span><span class="font-bold text-gray-900">${s.fullName}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Program / Kelas</span><span class="font-semibold">${s.className}</span></div>
+                    ${s.subjects ? `<div class="flex justify-between"><span class="text-gray-500">Mapel</span><span class="font-semibold text-right">${s.subjects}</span></div>` : ''}
+                    <div class="flex justify-between"><span class="text-gray-500">Wali Murid</span><span class="font-semibold">${s.parentName}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Periode SPP</span><span class="font-bold text-olive">${p.period}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Metode Bayar</span><span class="font-semibold">${p.method}</span></div>
+                    ${p.note ? `<div class="flex justify-between"><span class="text-gray-500">Keterangan</span><span class="font-medium text-right">${p.note}</span></div>` : ''}
+                </div>
+                <div class="border-t-2 border-dashed border-sage/50 pt-3 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-600 uppercase">Total Dibayar</span>
+                    <span class="text-xl font-extrabold text-olive">${formatRupiah(p.amount)}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-sage-soft/70 border border-sage/30 text-[11px] text-gray-700 space-y-0.5">
+                    <p class="font-bold text-olive">Informasi Rekening Pembayaran SPP:</p>
+                    <p>Bank Mandiri: <strong>1430031152067</strong> a.n. <strong>WIDIA AMELIA</strong></p>
+                </div>
+                <div class="pt-4 text-right text-xs text-gray-500">
+                    <p>Probolinggo, ${formatDateID(p.date)}</p>
+                    <p class="mt-8 font-bold text-olive underline">Admin / Guru Bayuangga LC</p>
+                </div>
+            `;
+            document.getElementById('modal-receipt').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('modal-receipt').classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            applySavedLogo();
+            document.getElementById('guru-date-picker').value = getTodayStr();
+            switchMode('ortu');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
