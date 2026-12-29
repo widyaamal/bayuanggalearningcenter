@@ -44,7 +44,6 @@
             background-color: #FAF9F5;
             color: #2d3726;
         }
-        /* Styling khusus untuk cetak laporan */
         @media print {
             .no-print {
                 display: none !important;
@@ -61,7 +60,7 @@
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
-    <!-- Notifikasi Toast (Pengganti alert()) -->
+    <!-- Notifikasi Toast -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- Header & Identitas -->
@@ -72,27 +71,21 @@
                 <div class="flex items-center gap-3.5">
                     <div class="relative group w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cream border border-sage/40 flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1 cursor-pointer"
                          onclick="triggerLogoUpload()" title="Klik untuk ganti logo">
-                        <!-- Logo utama: custom localStorage > 44918291.png > fallback SVG -->
                         <img id="app-logo-img"
                              src="44918291.png" 
                              alt="Logo Bayuangga Learning Center" 
                              class="w-full h-full object-contain rounded-xl"
                              onerror="this.style.display='none'; document.getElementById('svg-logo-fallback').classList.remove('hidden');">
                         <svg id="svg-logo-fallback" class="hidden w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Matahari -->
                             <circle cx="60" cy="24" r="9" fill="#F5A623"/>
                             <path d="M60 8V12M60 36V40M44 24H48M72 24H76M48.7 12.7L51.5 15.5M68.5 32.5L71.3 35.3M71.3 12.7L68.5 15.5M51.5 32.5L48.7 35.3" stroke="#F5A623" stroke-width="2.5" stroke-linecap="round"/>
-                            <!-- Daun Pohon / Kanopi -->
                             <path d="M60 44C48 34 38 40 34 50C44 50 52 52 60 60C68 52 76 50 86 50C82 40 72 34 60 44Z" fill="#8FBC8F"/>
                             <path d="M40 38C36 32 30 34 28 40C34 42 38 44 42 48" stroke="#556B2F" stroke-width="2.5" fill="#F5A623"/>
                             <path d="M80 38C84 32 90 34 92 40C86 42 82 44 78 48" stroke="#556B2F" stroke-width="2.5" fill="#F5A623"/>
-                            <!-- Batang Orang / Tunas -->
                             <circle cx="60" cy="48" r="5" fill="#556B2F"/>
                             <path d="M60 78V58M60 64L46 53M60 64L74 53" stroke="#556B2F" stroke-width="5" stroke-linecap="round"/>
-                            <!-- Buku Terbuka -->
                             <path d="M22 78C34 73 48 74 60 84C72 74 86 73 98 78V92C86 87 72 88 60 96C48 88 34 87 22 92V78Z" fill="#FFF8E7" stroke="#556B2F" stroke-width="3" stroke-linejoin="round"/>
                             <path d="M60 84V96" stroke="#556B2F" stroke-width="2.5"/>
-                            <!-- Rumput & Teks Kecil -->
                             <path d="M16 98H104" stroke="#556B2F" stroke-width="3" stroke-linecap="round"/>
                             <text x="60" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#556B2F">BAYUANGGA</text>
                         </svg>
@@ -110,7 +103,6 @@
                         </p>
                     </div>
                 </div>
-                <!-- Input tersembunyi untuk unggah logo -->
                 <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
                 <!-- Tombol Switch Mode & Tanggal -->
                 <div class="flex flex-wrap items-center gap-2 bg-sage-soft p-1.5 rounded-xl border border-sage/30">
@@ -138,7 +130,6 @@
         <!-- MODE 1: DASHBOARD GURU / ADMIN                 -->
         <!-- ============================================== -->
         <section id="view-guru" class="space-y-6">
-            <!-- Header Aksi & Ringkasan Hari Ini -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-sage/30 shadow-sm">
                 <div>
                     <h2 class="text-lg sm:text-xl font-bold text-olive">Panel Absensi & Perkembangan Siswa</h2>
@@ -158,12 +149,8 @@
                 </div>
             </div>
 
-            <!-- Kartu Statistik Ringkas -->
-            <div id="guru-stats-grid" class="grid grid-cols-2 md:grid-cols-6 gap-3 sm:gap-4">
-                <!-- Diisi otomatis via JavaScript -->
-            </div>
+            <div id="guru-stats-grid" class="grid grid-cols-2 md:grid-cols-6 gap-3 sm:gap-4"></div>
 
-            <!-- Bar Pencarian & Filter Kelas -->
             <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                 <div class="relative flex-1 max-w-md">
                     <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -184,7 +171,6 @@
                 </div>
             </div>
 
-            <!-- Daftar Anak & Absensi Cepat -->
             <div class="bg-white rounded-2xl border border-sage/30 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -197,9 +183,7 @@
                                 <th class="px-5 py-3.5 font-bold text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="guru-student-list" class="divide-y divide-gray-100 text-sm">
-                            <!-- Diisi otomatis via JavaScript -->
-                        </tbody>
+                        <tbody id="guru-student-list" class="divide-y divide-gray-100 text-sm"></tbody>
                     </table>
                 </div>
                 <div id="guru-empty-state" class="hidden py-12 text-center">
@@ -210,10 +194,55 @@
         </section>
 
         <!-- ============================================== -->
+        <!-- MODE 2: PORTAL ORANG TUA                       -->
+        <!-- ============================================== -->
+        <section id="view-ortu" class="hidden space-y-6">
+            <!-- Bagian Pilih Nama Anak -->
+            <div id="ortu-selector-section" class="space-y-5">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-sage/30 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-olive">Portal Wali Murid</h2>
+                        <p class="text-sm text-gray-500 mt-0.5">Pilih nama ananda untuk melihat ringkasan kehadiran dan hasil pembelajaran terbaru.</p>
+                    </div>
+                    <div class="relative w-full sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="ortu-search" oninput="renderOrtuStudentCards()" 
+                               placeholder="Cari nama anak / kelas..."
+                               class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-sage/40 bg-cream text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                </div>
+                <div id="ortu-student-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Bagian Detail Laporan Anak -->
+            <div id="ortu-report-section" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                    <button onclick="closeOrtuReport()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-sage/40 text-olive text-sm font-bold hover:bg-sage-soft transition shadow-sm">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali ke Daftar Anak</span>
+                    </button>
+                    <button onclick="window.print()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amberbrand hover:bg-amberbrand-dark text-white text-sm font-bold transition shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak Ringkasan Laporan</span>
+                    </button>
+                </div>
+                <div id="ortu-report-content" class="bg-white rounded-3xl p-6 sm:p-8 border border-sage/30 shadow-sm print-shadow-none space-y-6"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center text-xs text-gray-500 border-t border-sage/20 bg-white/60 no-print">
+        &copy; 2026 <strong>Bayuangga Learning Center</strong> • Jl. Taman Tirta Blok OO, Probolinggo
+    </footer>
+
+    <!-- ============================================== -->
     <!-- MODAL 1: TAMBAH / EDIT ANAK                    -->
     <!-- ============================================== -->
     <div id="modal-add-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm no-print">
-        <div class="bg-white rounded-3xl shadow-xl max-w-md w-full overflow-hidden border border-sage/30 animate-fade-in">
+        <div class="bg-white rounded-3xl shadow-xl max-w-md w-full overflow-hidden border border-sage/30">
             <div class="bg-olive px-6 py-4 flex items-center justify-between text-white">
                 <div class="flex items-center gap-2">
                     <i data-lucide="user-plus" class="w-5 h-5 text-amberbrand"></i>
@@ -267,6 +296,63 @@
                     </select>
                 </div>
                 <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeAddStudentModal()" 
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-50">
+                        Batal
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-olive hover:bg-olive-dark text-white font-semibold text-sm shadow-sm">
+                        Simpan Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL 2: INPUT HASIL PEMBELAJARAN              -->
+    <!-- ============================================== -->
+    <div id="modal-add-learning" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm no-print">
+        <div class="bg-white rounded-3xl shadow-xl max-w-md w-full overflow-hidden border border-sage/30">
+            <div class="bg-olive px-6 py-4 flex items-center justify-between text-white">
+                <div>
+                    <h3 class="font-bold text-lg">Input Hasil Pembelajaran</h3>
+                    <p id="learning-student-name" class="text-xs text-amberbrand-light font-medium"></p>
+                </div>
+                <button onclick="closeAddLearningModal()" class="p-1 rounded-lg hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="form-add-learning" onsubmit="handleAddLearning(event)" class="p-6 space-y-4">
+                <input type="hidden" id="learning-student-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-olive uppercase mb-1">Tanggal *</label>
+                        <input type="date" id="learning-date" required
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-sage/50 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-olive uppercase mb-1">Predikat / Nilai *</label>
+                        <select id="learning-grade" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-sage/50 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-olive/30">
+                            <option value="Sangat Baik (A)">Sangat Baik (A)</option>
+                            <option value="Baik (B)">Baik (B)</option>
+                            <option value="Cukup (C)">Cukup (C)</option>
+                            <option value="Perlu Bimbingan">Perlu Bimbingan</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-olive uppercase mb-1">Materi / Tema Belajar *</label>
+                    <input type="text" id="learning-subject" required placeholder="Contoh: Membaca Suku Kata"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-sage/50 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-olive uppercase mb-1">Catatan Guru untuk Orang Tua *</label>
+                    <textarea id="learning-note" rows="3" required placeholder="Tuliskan perkembangan atau pesan untuk wali murid..."
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-sage/50 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
                     <button type="button" onclick="closeAddLearningModal()" 
                             class="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-semibold text-sm hover:bg-gray-50">
                         Batal
@@ -284,10 +370,10 @@
     <!-- LOGIKA JAVASCRIPT                              -->
     <!-- ============================================== -->
     <script>
-        // Kunci penyimpanan lokal untuk aplikasi
         const STORAGE_KEY = 'bayuangga_lc_data_v1';
         const LOGO_STORAGE_KEY = 'bayuangga_lc_custom_logo_v1';
         const DEFAULT_LOGO_SRC = '44918291.png';
+
         function getTodayStr() {
             const d = new Date();
             const year = d.getFullYear();
@@ -296,7 +382,6 @@
             return `${year}-${month}-${day}`;
         }
 
-        // Membuat tanggal mundur beberapa hari dari hari ini untuk data contoh
         function getPastDateStr(daysAgo) {
             const d = new Date();
             d.setDate(d.getDate() - daysAgo);
@@ -306,14 +391,12 @@
             return `${year}-${month}-${day}`;
         }
 
-        // Format tanggal Indonesia yang ramah dibaca
         function formatDateID(dateStr) {
             if (!dateStr) return '-';
             const options = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
             return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', options);
         }
 
-        // Data Contoh Awal (Seed Data) agar website langsung hidup
         const defaultStudents = [
             {
                 id: 's1',
@@ -449,11 +532,10 @@
             }
         ];
 
-        // State global aplikasi
         let students = [];
         let selectedOrtuStudentId = null;
+        const unlockedPaymentIds = new Set();
 
-        // Muat data dari penyimpanan lokal
         function loadData() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -469,7 +551,6 @@
             }
         }
 
-        // Simpan data ke penyimpanan lokal
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
@@ -478,7 +559,6 @@
             }
         }
 
-        // Menampilkan notifikasi toast halus
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -494,7 +574,6 @@
             }, 2800);
         }
 
-        // Berpindah antara Mode Guru & Portal Orang Tua
         function switchMode(mode) {
             const viewGuru = document.getElementById('view-guru');
             const viewOrtu = document.getElementById('view-ortu');
@@ -521,7 +600,6 @@
             lucide.createIcons();
         }
 
-        // Helper warna badge status kehadiran
         function getStatusStyle(status) {
             switch (status) {
                 case 'Hadir': return 'bg-green-100 text-green-800 border-green-200';
@@ -532,24 +610,19 @@
             }
         }
 
-        // Helper warna badge & label status pembayaran
         function getPaymentStatus(student) {
             return student.paymentStatus || 'Sudah Aktif';
         }
+
         function getPaymentBadgeStyle(status) {
             switch (status) {
-                case 'Sudah Aktif':
-                    return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-                case 'Menunggu Verifikasi':
-                    return 'bg-amber-100 text-amber-800 border-amber-200';
-                case 'Belum Aktif':
-                    return 'bg-red-100 text-red-800 border-red-200';
-                default:
-                    return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'Sudah Aktif': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'Menunggu Verifikasi': return 'bg-amber-100 text-amber-800 border-amber-200';
+                case 'Belum Aktif': return 'bg-red-100 text-red-800 border-red-200';
+                default: return 'bg-emerald-100 text-emerald-800 border-emerald-200';
             }
         }
 
-        // Toggle cepat status pembayaran di Dashboard Guru
         function togglePaymentStatus(studentId) {
             const student = students.find(s => s.id === studentId);
             if (!student) return;
@@ -562,15 +635,11 @@
             showToast(`Status pembayaran ${student.nickname}: ${student.paymentStatus}`);
         }
 
-        // ==============================================
-        // RENDER DASHBOARD GURU
-        // ==============================================
         function renderGuruView() {
             const dateStr = document.getElementById('guru-date-picker').value || getTodayStr();
             const search = document.getElementById('guru-search').value.toLowerCase().trim();
             const classFilter = document.getElementById('guru-class-filter').value;
 
-            // Hitung statistik kehadiran pada tanggal terpilih & pembayaran aktif
             let counts = { total: students.length, Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0, paymentActive: 0 };
             students.forEach(s => {
                 const st = s.attendance[dateStr];
@@ -605,7 +674,6 @@
                 </div>
             `;
 
-            // Filter daftar siswa
             const filtered = students.filter(s => {
                 const matchClass = classFilter === 'ALL' || s.className === classFilter;
                 const matchSearch = s.fullName.toLowerCase().includes(search) || 
@@ -700,7 +768,6 @@
             lucide.createIcons();
         }
 
-        // Ubah status absensi
         function setAttendance(studentId, dateStr, status) {
             const student = students.find(s => s.id === studentId);
             if (!student) return;
@@ -710,15 +777,11 @@
             showToast(`Absensi ${student.nickname}: ${status}`);
         }
 
-        // Lompat ke Portal Orang Tua untuk siswa tertentu
         function viewStudentAsParent(studentId) {
             selectedOrtuStudentId = studentId;
             switchMode('ortu');
         }
 
-        // ==============================================
-        // MODAL TAMBAH / EDIT / HAPUS ANAK
-        // ==============================================
         function openAddStudentModal() {
             document.getElementById('edit-student-id').value = '';
             document.getElementById('modal-student-title').textContent = 'Tambah Anak Baru';
@@ -726,6 +789,7 @@
             document.getElementById('input-payment-status').value = 'Sudah Aktif';
             document.getElementById('modal-add-student').classList.remove('hidden');
         }
+
         function openEditStudentModal(studentId) {
             const s = students.find(st => st.id === studentId);
             if (!s) return;
@@ -739,10 +803,12 @@
             document.getElementById('input-payment-status').value = getPaymentStatus(s);
             document.getElementById('modal-add-student').classList.remove('hidden');
         }
+
         function closeAddStudentModal() {
             document.getElementById('modal-add-student').classList.add('hidden');
             document.getElementById('form-add-student').reset();
         }
+
         function handleSaveStudent(e) {
             e.preventDefault();
             const editId = document.getElementById('edit-student-id').value;
@@ -784,6 +850,7 @@
             closeAddStudentModal();
             renderGuruView();
         }
+
         function deleteStudent(studentId) {
             const s = students.find(st => st.id === studentId);
             if (!s) return;
@@ -794,9 +861,6 @@
             showToast(`Data "${s.nickname}" telah dihapus.`, 'info');
         }
 
-        // ==============================================
-        // PENGATURAN & UNGGAH LOGO KUSTOM
-        // ==============================================
         function applySavedLogo() {
             const img = document.getElementById('app-logo-img');
             const fallback = document.getElementById('svg-logo-fallback');
@@ -809,9 +873,11 @@
                 img.src = DEFAULT_LOGO_SRC;
             }
         }
+
         function triggerLogoUpload() {
             document.getElementById('logo-file-input').click();
         }
+
         function handleLogoUpload(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -829,9 +895,6 @@
             event.target.value = '';
         }
 
-        // ==============================================
-        // RENDER PORTAL ORANG TUA
-        // ==============================================
         function renderOrtuStudentCards() {
             const selector = document.getElementById('ortu-selector-section');
             const report = document.getElementById('ortu-report-section');
@@ -899,10 +962,6 @@
             renderOrtuReport(studentId);
         }
 
-        // State privat untuk verifikasi wali murid (hanya sesi aktif)
-        const unlockedPaymentIds = new Set();
-
-        // Verifikasi 4 digit terakhir No. HP wali murid untuk membuka status pembayaran
         function verifyParentPaymentAccess(studentId) {
             const s = students.find(st => st.id === studentId);
             if (!s) return;
@@ -940,7 +999,6 @@
 
             const stats = calculateAttendanceStats(s);
 
-            // Urutkan riwayat absensi terbaru
             const attRows = Object.entries(s.attendance || {})
                 .sort((a, b) => b[0].localeCompare(a[0]))
                 .map(([date, status]) => `
@@ -950,7 +1008,6 @@
                     </div>
                 `).join('') || `<p class="text-sm text-gray-400 py-3">Belum ada riwayat absensi.</p>`;
 
-            // Urutkan hasil pembelajaran terbaru
             const learnCards = [...(s.learnings || [])]
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map(l => `
@@ -969,7 +1026,6 @@
                 `).join('') || `<p class="text-sm text-gray-400 py-3">Belum ada laporan hasil pembelajaran.</p>`;
 
             document.getElementById('ortu-report-content').innerHTML = `
-                <!-- Kop Laporan -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-sage/30">
                     <div>
                         <p class="text-xs font-bold text-amberbrand-dark uppercase tracking-wider">Bayuangga Learning Center • Jl. Taman Tirta Blok OO, Probolinggo</p>
@@ -1007,7 +1063,6 @@
                     </div>
                 </div>
 
-                <!-- Ringkasan Kehadiran -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-green-50/70 rounded-xl p-3 text-center border border-green-100">
                         <p class="text-xs text-green-700 font-semibold">Hadir</p>
@@ -1027,7 +1082,6 @@
                     </div>
                 </div>
 
-                <!-- Dua Kolom: Hasil Belajar & Riwayat Absensi -->
                 <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
                     <div class="lg:col-span-3 space-y-4">
                         <h3 class="text-base font-extrabold text-olive flex items-center gap-2">
@@ -1050,44 +1104,6 @@
             lucide.createIcons();
         }
 
-        // ==============================================
-        // MODAL TAMBAH ANAK BARU
-        // ==============================================
-        function openAddStudentModal() {
-            document.getElementById('modal-add-student').classList.remove('hidden');
-        }
-        function closeAddStudentModal() {
-            document.getElementById('modal-add-student').classList.add('hidden');
-            document.getElementById('form-add-student').reset();
-        }
-        function handleAddStudent(e) {
-            e.preventDefault();
-            const fullName = document.getElementById('input-fullname').value.trim();
-            const nickname = document.getElementById('input-nickname').value.trim();
-            const className = document.getElementById('input-class').value;
-            const parentName = document.getElementById('input-parent').value.trim();
-            const parentPhone = document.getElementById('input-phone').value.trim();
-
-            const newStudent = {
-                id: 's' + Date.now(),
-                fullName,
-                nickname,
-                className,
-                parentName,
-                parentPhone,
-                attendance: {},
-                learnings: []
-            };
-            students.unshift(newStudent);
-            saveData();
-            closeAddStudentModal();
-            renderGuruView();
-            showToast(`Anak baru "${fullName}" berhasil ditambahkan!`);
-        }
-
-        // ==============================================
-        // MODAL INPUT HASIL PEMBELAJARAN
-        // ==============================================
         function openAddLearningModal(studentId) {
             const s = students.find(st => st.id === studentId);
             if (!s) return;
@@ -1096,10 +1112,12 @@
             document.getElementById('learning-date').value = document.getElementById('guru-date-picker').value || getTodayStr();
             document.getElementById('modal-add-learning').classList.remove('hidden');
         }
+
         function closeAddLearningModal() {
             document.getElementById('modal-add-learning').classList.add('hidden');
             document.getElementById('form-add-learning').reset();
         }
+
         function handleAddLearning(e) {
             e.preventDefault();
             const studentId = document.getElementById('learning-student-id').value;
@@ -1122,7 +1140,6 @@
             showToast(`Laporan belajar untuk ${s.nickname} berhasil disimpan!`);
         }
 
-        // Inisialisasi saat halaman selesai dimuat
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             applySavedLogo();
