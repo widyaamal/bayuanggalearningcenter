@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bayuangga Learning Center — Portal & Manajemen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            olive: '#4f6338',
+            sage: '#8ca072',
+            'sage-soft': '#eef3e8',
+            cream: '#faf9f5'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-cream text-gray-800 min-h-screen flex flex-col">
+  <header class="bg-white border-b border-sage/30 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img id="brand-logo" src="44918291.png" alt="Logo Bayuangga"
+             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22><rect width=%2248%22 height=%2248%22 rx=%2212%22 fill=%22%234f6338%22/><text x=%2250%25%22 y=%2258%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-size=%2218%22>BLC</text></svg>'"
+             class="w-12 h-12 rounded-xl object-cover border border-sage/40" />
+        <div>
+          <h1 class="text-lg font-bold text-olive leading-tight">Bayuangga Learning Center</h1>
+          <p class="text-xs text-gray-500">Jl. Taman Tirta Blok OO, Probolinggo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-tab-ortu" onclick="switchTab('ortu')"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-olive text-white">
+          Portal Orang Tua
+        </button>
+        <button id="btn-tab-guru" onclick="openTeacherGate()"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-sage-soft text-olive border border-sage/40">
+          🔒 Panel Guru
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- PORTAL ORANG TUA -->
+    <section id="view-ortu" class="space-y-5">
+      <div class="bg-white rounded-2xl border border-sage/30 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-olive">Portal Wali Murid & Les Privat</h2>
+          <p class="text-xs text-gray-500">Pilih nama anak, lalu verifikasi 4 digit terakhir No. HP untuk melihat status SPP & nota.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="search-ortu" type="text" oninput="renderOrtu()" placeholder="Cari nama / mapel..."
+                 class="px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+          <button onclick="openRegisterModal()"
+                  class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white">
+            Daftar Murid Baru
+          </button>
+        </div>
+      </div>
+
+      <div id="ortu-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="ortu-detail" class="hidden bg-white rounded-2xl border border-sage/30 p-5 space-y-4"></div>
+    </section>
+
+    <!-- PANEL GURU -->
+    <section id="view-guru" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-sage/30 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-olive">Panel Guru (Terkunci 1 PIN)</h2>
+          <p class="text-xs text-gray-500">Kelola paket pertemuan, absensi manual, hasil belajar, dan SPP.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openStudentModal()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-olive text-white">
+            + Tambah Murid
+          </button>
+          <button onclick="changeTeacherPin()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-sage-soft text-olive border border-sage/40">
+            Ubah PIN Guru
+          </button>
+          <button onclick="lockTeacherPanel()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700">
+            Kunci
+          </button>
+        </div>
+      </div>
+
+      <div id="guru-table" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-sage/30 py-4 px-4 text-center text-xs text-gray-500">
+    © 2026 Bayuangga Learning Center • Jl. Taman Tirta Blok OO, Probolinggo
+    <span id="cloud-sync-badge" class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+      Mode Lokal
+    </span>
+  </footer>
+
+  <!-- MODAL PIN GURU -->
+  <div id="pin-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="font-bold text-olive">Masukkan PIN Guru</h3>
+      <input id="pin-input" type="password" maxlength="8" placeholder="PIN Guru"
+             class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closePinModal()" class="px-3 py-2 rounded-xl text-sm bg-gray-100">Batal</button>
+        <button onclick="verifyTeacherPin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-olive text-white">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH/EDIT/DAFTAR MURID -->
+  <div id="student-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
+      <h3 id="student-modal-title" class="font-bold text-olive">Data Murid</h3>
+      <input id="m-id" type="hidden" />
+      <input id="m-name" type="text" placeholder="Nama lengkap anak" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="m-class" type="text" placeholder="Jenjang / Program (mis. Les Privat SD)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="m-subjects" type="text" placeholder="Mapel / Tambahan Mapel" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="m-parent" type="text" placeholder="Nama orang tua" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="m-phone" type="text" placeholder="No. HP orang tua (untuk 4 digit PIN)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="m-target" type="number" min="1" value="12" placeholder="Target pertemuan" class="px-3 py-2 rounded-xl border text-sm" />
+        <input id="m-fee" type="number" min="0" value="250000" placeholder="Nominal SPP (Rp)" class="px-3 py-2 rounded-xl border text-sm" />
+      </div>
+      <select id="m-status" class="w-full px-3 py-2 rounded-xl border text-sm">
+        <option value="Belum Lunas">Belum Lunas</option>
+        <option value="Lunas">Lunas</option>
+      </select>
+      <textarea id="m-notes" rows="2" placeholder="Bagian yang perlu dilatih di rumah" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeStudentModal()" class="px-3 py-2 rounded-xl text-sm bg-gray-100">Batal</button>
+        <button onclick="saveStudentModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-olive text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOTA SPP -->
+  <div id="receipt-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div id="receipt-content" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3"></div>
+  </div>
+
+  <script type="module">
+    // Opsional: isi firebaseConfig proyek Firebase Anda agar sinkron lintas HP di GitHub Pages.
+    const FIREBASE_CONFIG = null;
+
+    if (FIREBASE_CONFIG) {
+      try {
+        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        const { getFirestore, doc, setDoc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+        const roomRef = doc(db, 'bayuangga_lc', 'state');
+
+        window.__cloudSave = async (payload) => {
+          await setDoc(roomRef, payload, { merge: true });
+        };
+
+        onSnapshot(roomRef, (snap) => {
