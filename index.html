@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayuangga Learning Center — Portal &amp; Manajemen</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        olive: {
+                            DEFAULT: '#4f6338',
+                            dark: '#3c4b2a',
+                            light: '#647d47',
+                        },
+                        sage: {
+                            DEFAULT: '#8ca072',
+                            soft: '#eef3e8',
+                            light: '#f5f8f2',
+                        },
+                        cream: '#faf9f5',
+                        amberbrand: {
+                            DEFAULT: '#d97706',
+                            light: '#fef3c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf9f5;
+            color: #2d3726;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            #receipt-modal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #ffffff !important;
+                z-index: 9999 !important;
+                padding: 20px !important;
+                display: flex !important;
+                align-items: flex-start !important;
+                justify-content: center !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Header Utama -->
+    <header class="bg-white border-b border-sage/30 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sage-soft border border-sage/40 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="app-logo" src="logo.png" alt="Logo Bayuangga Learning Center"
+                         class="w-full h-full object-contain p-1"
+                         onerror="this.classList.add('hidden'); document.getElementById('logo-fallback-svg').classList.remove('hidden');">
+                    <svg id="logo-fallback-svg" class="hidden w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="64" height="64" rx="14" fill="#4f6338"/>
+                        <circle cx="32" cy="18" r="5" fill="#f59e0b"/>
+                        <text x="32" y="42" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#ffffff">BLC</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-olive tracking-tight leading-tight">
+                        Bayuangga Learning Center
+                    </h1>
+                    <p class="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amberbrand shrink-0"></i>
+                        <span>Jl. Taman Tirta Blok OO, Probolinggo</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigasi 2 Tab -->
+            <nav class="flex items-center gap-2 bg-sage-soft p-1 rounded-xl border border-sage/30 w-full md:w-auto">
+                <button id="tab-ortu" onclick="switchTab('ortu')"
+                        class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition bg-olive text-white shadow-sm">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Portal Orang Tua</span>
+                </button>
+                <button id="tab-guru" onclick="openTeacherGate()"
+                        class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-olive hover:bg-white/70">
+                    <i id="tab-guru-icon" data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Panel Guru</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ========================================= -->
+        <!-- TAB 1: PORTAL ORANG TUA (PRIVASI KETAT)   -->
+        <!-- ========================================= -->
+        <section id="view-ortu" class="space-y-5">
+            <div class="bg-white rounded-2xl border border-sage/30 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-olive">Portal Wali Murid &amp; Les Privat</h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                        Seluruh kegiatan belajar, foto kegiatan, absensi, status SPP, dan nota dilindungi <strong>4 digit terakhir No. HP wali</strong>.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="ortu-search" type="text" oninput="renderOrtuList()"
+                               placeholder="Cari nama anak / mapel..."
+                               class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-sage/40 bg-cream text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive">
+                    </div>
+                    <button onclick="openStudentModal(null, true)"
+                            class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition whitespace-nowrap">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Daftar Murid Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Publik Minimal (Nama, Program, Mapel, badge Privat) -->
+            <div id="ortu-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 no-print"></div>
+
+            <!-- Detail Privat Anak -->
+            <div id="ortu-detail" class="hidden bg-white rounded-2xl border border-sage/30 p-5 sm:p-6 shadow-sm space-y-5"></div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 2: PANEL GURU (TERKUNCI 1 PIN)        -->
+        <!-- ========================================= -->
+        <section id="view-guru" class="hidden space-y-5 no-print">
+            <!-- Toolbar Atas Guru -->
+            <div class="bg-white rounded-2xl border border-sage/30 p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-olive">Panel Manajemen Guru</h2>
+                        <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Kelola murid, absensi paket manual, foto kegiatan belajar, logo, dan sinkronisasi antar-HP.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openStudentModal(null, false)"
+                                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-olive hover:bg-olive-dark text-white text-sm font-semibold shadow-sm transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>+ Tambah Murid</span>
+                        </button>
+                        <button onclick="lockTeacherPanel()"
+                                class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-semibold transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Kunci Panel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Alat Tambahan Guru -->
+                <div class="pt-3 border-t border-sage/20 flex flex-wrap items-center gap-2">
+                    <input id="logo-file-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleLogoUpload(event)">
+                    <button onclick="document.getElementById('logo-file-input').click()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                        <span>Ganti Logo</span>
+                    </button>
+                    <button onclick="resetCustomLogo()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 text-xs font-semibold transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Reset Logo</span>
+                    </button>
+                    <button onclick="exportBackupJSON()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage-soft hover:bg-sage/20 text-olive border border-sage/40 text-xs font-semibold transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Simpan &amp; Backup (.json)</span>
+                    </button>
+                    <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)">
+                    <button onclick="document.getElementById('import-json-input').click()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sage-soft text-olive border border-sage/40 text-xs font-semibold transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Impor Data (.json)</span>
+                    </button>
+                    <button onclick="openCloudModal()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span>Pengaturan Cloud</span>
+                    </button>
+                    <button onclick="openChangePinModal()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        <span>Ubah PIN Guru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas -->
+            <div id="guru-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+            <!-- Input File Tersembunyi untuk Ganti Foto Cepat -->
+            <input id="quick-photo-input" type="file" accept="image/*" class="hidden" onchange="handleQuickPhotoSelected(event)">
+
+            <!-- Pencarian Murid Guru -->
+            <div class="relative max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="guru-search" type="text" oninput="renderGuruList()"
+                       placeholder="Cari murid, program, atau nama wali..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-sage/40 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+            </div>
+
+            <!-- Daftar Kartu Murid Guru -->
+            <div id="guru-list" class="space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-sage/30 py-4 px-4 text-center text-xs text-gray-500 mt-auto no-print">
+        <span>&copy; 2026 Bayuangga Learning Center &bull; Jl. Taman Tirta Blok OO, Probolinggo</span>
+        <span id="sync-badge" class="ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200">
+            Mode Lokal
+        </span>
+    </footer>
+
+    <!-- ========================================= -->
+    <!-- MODAL 1: VERIFIKASI PIN GURU              -->
+    <!-- ========================================= -->
+    <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-olive flex items-center gap-2">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>Akses Panel Guru</span>
+                </h3>
+                <button onclick="closePinModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-gray-500">Masukkan 1 PIN Guru untuk membuka panel manajemen. (Default: <strong>1234</strong>)</p>
+            <input id="input-teacher-pin" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN Guru"
+                   onkeydown="if(event.key==='Enter') verifyTeacherPin()"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-sage/40 bg-cream text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+            <p id="pin-error-msg" class="hidden text-xs font-medium text-red-600"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closePinModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Batal</button>
+                <button onclick="verifyTeacherPin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-olive hover:bg-olive-dark text-white">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 2: UBAH PIN GURU                    -->
+    <!-- ========================================= -->
+    <div id="modal-change-pin" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-olive flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5"></i>
+                    <span>Ubah PIN Guru</span>
+                </h3>
+                <button onclick="closeChangePinModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">PIN Lama</label>
+                    <input id="old-pin-input" type="password" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream text-sm">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">PIN Baru (minimal 4 karakter)</label>
+                    <input id="new-pin-input" type="password" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream text-sm">
+                </div>
+                <p id="change-pin-error" class="hidden text-xs font-medium text-red-600"></p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeChangePinModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Batal</button>
+                <button onclick="saveNewTeacherPin()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-olive hover:bg-olive-dark text-white">Simpan PIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 3: TAMBAH / EDIT / DAFTAR MURID     -->
+    <!-- ========================================= -->
+    <div id="modal-student" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-sage/20 pb-3">
+                <h3 id="student-modal-title" class="text-base font-bold text-olive">Tambah Murid Baru</h3>
+                <button onclick="closeStudentModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="student-form" onsubmit="handleSaveStudent(event)" class="space-y-3 text-sm">
+                <input id="f-id" type="hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Nama Lengkap Anak *</label>
+                        <input id="f-name" type="text" required placeholder="Contoh: Aisyah Putri"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Program / Kelas *</label>
+                        <input id="f-program" type="text" required value="Les Privat" placeholder="Calistung / SD / Les Privat"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">Mata Pelajaran (Mapel)</label>
+                    <input id="f-subjects" type="text" placeholder="Contoh: Calistung, Matematika, Bahasa Inggris"
+                           class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Nama Orang Tua / Wali *</label>
+                        <input id="f-parent" type="text" required placeholder="Contoh: Ibu Rina"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">No. HP Wali (4 digit akhir = kunci privasi) *</label>
+                        <input id="f-phone" type="tel" required placeholder="Contoh: 081234567890"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Target Paket</label>
+                        <input id="f-target" type="number" min="1" value="12"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Nominal SPP (Rp)</label>
+                        <input id="f-fee" type="number" min="0" value="250000"
+                               class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                    </div>
+                    <div id="f-status-group">
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Status SPP</label>
+                        <select id="f-status" class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30">
+                            <option value="Belum Lunas">Belum Lunas</option>
+                            <option value="Lunas">Lunas</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">Catatan Latihan di Rumah</label>
+                    <textarea id="f-practice" rows="2" placeholder="Catatan umum perkembangan belajar anak..."
+                              class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-cream focus:outline-none focus:ring-2 focus:ring-olive/30"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-sage/20">
+                    <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl font-semibold bg-olive hover:bg-olive-dark text-white">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 4: KEGIATAN & UPLOAD FOTO           -->
+    <!-- ========================================= -->
+    <div id="modal-activities" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-sage/20 pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-olive flex items-center gap-2">
+                        <i data-lucide="camera" class="w-5 h-5 text-amberbrand"></i>
+                        <span>Kegiatan Belajar &amp; Foto</span>
+                    </h3>
+                    <p id="act-student-name" class="text-xs font-semibold text-gray-500 mt-0.5"></p>
+                </div>
+                <button onclick="closeActivitiesModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="handleAddActivity(event)" class="bg-sage-soft/60 p-4 rounded-xl border border-sage/30 space-y-3 text-sm">
+                <input id="act-student-id" type="hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Tanggal Kegiatan *</label>
+                        <input id="act-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-white text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Materi / Judul Kegiatan *</label>
+                        <input id="act-title" type="text" required placeholder="Contoh: Membaca Suku Kata" class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-white text-xs sm:text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">Catatan Perkembangan</label>
+                    <textarea id="act-result" rows="2" placeholder="Hasil belajar hari ini..." class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-white text-xs sm:text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-gray-600 block mb-1">Latihan di Rumah</label>
+                    <input id="act-practice" type="text" placeholder="Contoh: Ulangi halaman 10–12 bersama orang tua." class="w-full px-3 py-2 rounded-xl border border-sage/40 bg-white text-xs sm:text-sm">
+                </div>
+
+                <!-- Upload / Ganti / Hapus Foto Kegiatan (Max 800px, JPEG 0.72) -->
+                <div class="space-y-2 pt-1">
+                    <label class="text-xs font-semibold text-gray-600 block">Foto Kegiatan (opsional, dikompresi otomatis)</label>
+                    <input id="act-photo-input" type="file" accept="image/*" class="hidden" onchange="handleActivityPhotoInput(event)">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="document.getElementById('act-photo-input').click()"
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-semibold transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span id="act-photo-btn-label">Upload Foto Kegiatan</span>
+                        </button>
+                        <button type="button" id="act-photo-remove-btn" onclick="clearPendingActivityPhoto()"
+                                class="hidden px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition">
+                            Hapus Foto
+                        </button>
+                    </div>
+                    <div id="act-photo-preview-wrap" class="hidden pt-1">
+                        <img id="act-photo-preview" src="" alt="Pratinjau Foto Kegiatan"
+                             class="w-full max-h-56 object-cover rounded-xl border border-sage/40 cursor-pointer"
+                             onclick="openLightbox(this.src, 'Pratinjau Foto Kegiatan')">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-1">
+                    <button type="submit" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-olive hover:bg-olive-dark text-white text-xs sm:text-sm font-semibold">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Kegiatan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 5: PENGATURAN CLOUD FIREBASE        -->
+    <!-- ========================================= -->
+    <div id="modal-cloud" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-sage/20 pb-3">
+                <h3 class="text-base font-bold text-olive flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-5 h-5 text-emerald-700"></i>
+                    <span>Pengaturan Cloud (Firebase Firestore)</span>
+                </h3>
+                <button onclick="closeCloudModal()" class="text-gray-400 hover:text-gray-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">
+                Tempelkan objek JSON <code>firebaseConfig</code> Anda di bawah ini agar seluruh data murid, kegiatan, foto, logo, dan PIN otomatis tersinkronisasi real-time di semua HP lewat Firestore (<code>bayuangga_lc/state</code>).
+            </p>
+            <textarea id="cloud-config-textarea" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+                      class="w-full p-3 rounded-xl border border-sage/40 bg-cream font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-olive/30"></textarea>
+            <p id="cloud-config-error" class="hidden text-xs font-medium text-red-600"></p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sage/20">
+                <button onclick="clearCloudConfig()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">
+                    Hapus Config
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Batal</button>
+                    <button onclick="saveCloudConfig()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-olive hover:bg-olive-dark text-white">Simpan &amp; Hubungkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 6: KONFIRMASI HAPUS                 -->
+    <!-- ========================================= -->
+    <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-base font-bold text-red-700 flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                <span>Hapus Data?</span>
+            </h3>
+            <p id="confirm-delete-text" class="text-sm text-gray-600"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Batal</button>
+                <button onclick="executeConfirmDelete()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 7: NOTA SPP SIAP CETAK              -->
+    <!-- ========================================= -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-sage/30 shadow-xl max-w-md w-full p-6 space-y-4">
+            <div id="receipt-body" class="space-y-4"></div>
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-sage/20 no-print">
+                <button onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-700">Tutup</button>
+                <button onclick="window.print()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-olive hover:bg-olive-dark text-white">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / Simpan PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- MODAL 8: LIGHTBOX FOTO UKURAN BESAR       -->
+    <!-- ========================================= -->
+    <div id="modal-lightbox" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="closeLightbox()">
+        <div class="relative max-w-3xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="self-end px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="x" class="w-4 h-4"></i> Tutup
+            </button>
+            <img id="lightbox-img" src="" alt="Foto Kegiatan" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl border border-white/20">
+            <p id="lightbox-caption" class="text-white/90 text-xs sm:text-sm font-medium text-center"></p>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- SINKRONISASI FIREBASE FIRESTORE v11.6.1   -->
+    <!-- ========================================= -->
+    <script type="module">
+        const CLOUD_CONFIG_KEY = 'bayuangga_lc_firebase_config_v1';
+
+        function setSyncBadge(text, ok = false) {
+            const el = document.getElementById('sync-badge');
+            if (!el) return;
+            el.textContent = text;
+            el.className = ok
+                ? 'ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200'
+                : 'ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold border border-amber-200';
+        }
+
+        async function initFirebaseSync() {
+            let configObj = null;
+            try {
+                const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+                if (raw) configObj = JSON.parse(raw);
+            } catch (e) {
+                configObj = null;
+            }
+
+            if (!configObj || !configObj.apiKey || !configObj.projectId) {
+                setSyncBadge('Mode Lokal', false);
+                return;
+            }
+
+            try {
+                const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+                const { getFirestore, doc, setDoc, onSnapshot } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+                const app = initializeApp(configObj);
+                const db = getFirestore(app);
+                const stateRef = doc(db, 'bayuangga_lc', 'state');
+
+                window.cloudPushState = async function (payload) {
+                    try {
+                        await setDoc(stateRef, payload, { merge: true });
+                    } catch (err) {
+                        console.error('Gagal sinkron ke Firestore:', err);
+                        window.showToast('Peringatan: gagal mengirim data ke Cloud (cek ukuran foto/izin Firestore).', 'warn');
+                    }
+                };
+
+                onSnapshot(stateRef, (snap) => {
+                    setSyncBadge('Tersinkron Online', true);
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    if (typeof window.applyRemoteState === 'function') {
+                        window.applyRemoteState(data);
+                    }
+                }, (err) => {
+                    console.error('Error onSnapshot:', err);
+                    setSyncBadge('Mode Lokal', false);
+                });
+            } catch (err) {
+                console.error('Inisialisasi Firebase gagal:', err);
+                setSyncBadge('Mode Lokal', false);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initFirebaseSync);
+    </script>
+
+    <!-- ========================================= -->
+    <!-- LOGIKA UTAMA APLIKASI                     -->
+    <!-- ========================================= -->
+    <script>
+        const KEY_STUDENTS = 'bayuangga_lc_students_v3';
+        const KEY_LOGO = 'bayuangga_lc_logo_v3';
+        const KEY_PIN = 'bayuangga_lc_pin_v3';
+        const KEY_CLOUD = 'bayuangga_lc_firebase_config_v1';
+
+        const BANK_INFO = {
+            bank: 'Bank Mandiri',
+            account: '1430031152067',
+            holder: 'WIDIA AMELIA'
+        };
+
+        // Awalnya kosong (tanpa data dummy)
+        let students = [];
+        let teacherPin = '1234';
+        let customLogo = '';
+
+        let isTeacherAuthenticated = false;
+        let isRegistrationMode = false;
+        let selectedOrtuId = null;
+        let pendingActivityPhoto = '';
+        let quickPhotoTarget = { studentId: null, actId: null };
+        let deleteTarget = null; // { type: 'student'|'activity', studentId, actId }
+        const unlockedParentIds = new Set();
+
+        function getTodayStr() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function formatDateID(dateStr) {
+            if (!dateStr) return '-';
+            const p = dateStr.split('-');
+            if (p.length !== 3) return dateStr;
+            const m = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${p[2]} ${m[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+        }
+
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const bg = type === 'error' ? 'bg-red-600' : type === 'warn' ? 'bg-amber-600' : 'bg-olive';
+            const el = document.createElement('div');
+            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto transition-all duration-300`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+        window.showToast = showToast;
+
+        function compressImageFile(file, maxWidth, quality, format = 'image/jpeg') {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL(format, quality));
+                    };
+                    img.onerror = () => reject(new Error('File gambar tidak valid.'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('Gagal membaca file.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================
+        // PENYIMPANAN & SINKRONISASI
+        // =========================================
+        function applyLogoToDOM(dataUrl) {
+            const img = document.getElementById('app-logo');
+            const fallback = document.getElementById('logo-fallback-svg');
+            if (!img) return;
+            if (dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                if (fallback) fallback.classList.add('hidden');
+            } else {
+                img.src = 'logo.png';
+                img.classList.remove('hidden');
+                if (fallback) fallback.classList.add('hidden');
+            }
+        }
+
+        function loadLocal() {
+            try {
+                const rawStudents = localStorage.getItem(KEY_STUDENTS);
+                if (rawStudents) {
+                    const parsed = JSON.parse(rawStudents);
+                    if (Array.isArray(parsed)) students = parsed;
+                }
+                teacherPin = localStorage.getItem(KEY_PIN) || '1234';
+                customLogo = localStorage.getItem(KEY_LOGO) || '';
+                applyLogoToDOM(customLogo);
+            } catch (e) {
+                console.error('Gagal load localStorage:', e);
+            }
+        }
+
+        function saveAll(pushCloud = true) {
+            try {
+                localStorage.setItem(KEY_STUDENTS, JSON.stringify(students));
+                localStorage.setItem(KEY_PIN, teacherPin);
+                if (customLogo) {
+                    localStorage.setItem(KEY_LOGO, customLogo);
+                } else {
+                    localStorage.removeItem(KEY_LOGO);
+                }
+            } catch (e) {
+                showToast('Penyimpanan penuh! Kurangi ukuran/jumlah foto.', 'error');
+            }
+
+            if (pushCloud && typeof window.cloudPushState === 'function') {
+                window.cloudPushState({
+                    students,
+                    teacherPin,
+                    logo: customLogo,
+                    updatedAt: Date.now()
+                });
+            }
+        }
+
+        window.applyRemoteState = function (data) {
+            if (Array.isArray(data.students)) students = data.students;
+            if (data.teacherPin) teacherPin = data.teacherPin;
+            if (typeof data.logo === 'string') {
+                customLogo = data.logo;
+                applyLogoToDOM(customLogo);
+            }
+            saveAll(false);
+            renderOrtuList();
+            if (selectedOrtuId) renderOrtuDetail(selectedOrtuId);
+            if (isTeacherAuthenticated) renderGuruList();
+        };
+
+        async function handleLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 220, 0.85, 'image/png');
+                customLogo = compressed;
+                applyLogoToDOM(customLogo);
+                saveAll();
+                showToast('Logo berhasil diperbarui & disimpan!');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+            event.target.value = '';
+        }
+
+        function resetCustomLogo() {
+            customLogo = '';
+            applyLogoToDOM('');
+            saveAll();
+            showToast('Logo dikembalikan ke default (logo.png).');
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                app: 'Bayuangga Learning Center',
+                exportedAt: new Date().toISOString(),
+                students,
+                logo: customLogo,
+                teacherPin
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bayuangga-backup-${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diunduh.');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.students)) throw new Error('Format JSON tidak valid.');
+                    students = data.students;
+                    if (data.teacherPin) teacherPin = data.teacherPin;
+                    if (typeof data.logo === 'string') {
+                        customLogo = data.logo;
+                        applyLogoToDOM(customLogo);
+                    }
+                    saveAll();
+                    renderOrtuList();
+                    renderGuruList();
+                    showToast(`Berhasil memuat ${students.length} data murid.`);
+                } catch (err) {
+                    showToast('Gagal impor: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =========================================
+        // NAVIGASI TAB & PIN GURU
+        // =========================================
+        function switchTab(tab) {
+            document.getElementById('view-ortu').classList.toggle('hidden', tab !== 'ortu');
+            document.getElementById('view-guru').classList.toggle('hidden', tab !== 'guru');
+            const tabOrtu = document.getElementById('tab-ortu');
+            const tabGuru = document.getElementById('tab-guru');
+            if (tab === 'ortu') {
+                tabOrtu.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition bg-olive text-white shadow-sm';
+                tabGuru.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-olive hover:bg-white/70';
+                renderOrtuList();
+            } else {
+                tabGuru.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition bg-olive text-white shadow-sm';
+                tabOrtu.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-olive hover:bg-white/70';
+                renderGuruList();
+            }
+            lucide.createIcons();
+        }
+
+        function openTeacherGate() {
+            if (isTeacherAuthenticated) return switchTab('guru');
+            document.getElementById('input-teacher-pin').value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('modal-pin').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-teacher-pin').focus(), 50);
+        }
+
+        function closePinModal() {
+            document.getElementById('modal-pin').classList.add('hidden');
+        }
+
+        function verifyTeacherPin() {
+            const val = document.getElementById('input-teacher-pin').value.trim();
+            if (val === teacherPin) {
+                isTeacherAuthenticated = true;
+                closePinModal();
+                const icon = document.getElementById('tab-guru-icon');
+                if (icon) icon.setAttribute('data-lucide', 'unlock');
+                switchTab('guru');
+                showToast('Selamat datang di Panel Guru.');
+            } else {
+                const err = document.getElementById('pin-error-msg');
+                err.textContent = 'PIN Guru salah.';
+                err.classList.remove('hidden');
+            }
+        }
+
+        function lockTeacherPanel() {
+            isTeacherAuthenticated = false;
+            const icon = document.getElementById('tab-guru-icon');
+            if (icon) icon.setAttribute('data-lucide', 'lock');
+            switchTab('ortu');
+            showToast('Panel Guru dikunci.');
+        }
+
+        function openChangePinModal() {
+            document.getElementById('old-pin-input').value = '';
+            document.getElementById('new-pin-input').value = '';
+            document.getElementById('change-pin-error').classList.add('hidden');
+            document.getElementById('modal-change-pin').classList.remove('hidden');
+        }
+
+        function closeChangePinModal() {
+            document.getElementById('modal-change-pin').classList.add('hidden');
+        }
+
+        function saveNewTeacherPin() {
+            const oldPin = document.getElementById('old-pin-input').value.trim();
+            const newPin = document.getElementById('new-pin-input').value.trim();
+            const err = document.getElementById('change-pin-error');
+            if (oldPin !== teacherPin) {
+                err.textContent = 'PIN lama tidak sesuai.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (newPin.length < 4) {
+                err.textContent = 'PIN baru minimal 4 karakter.';
+                err.classList.remove('hidden');
+                return;
+            }
+            teacherPin = newPin;
+            saveAll();
+            closeChangePinModal();
+            showToast('PIN Guru berhasil diperbarui.');
+        }
+
+        // =========================================
+        // STATISTIK ABSENSI PAKET
+        // =========================================
+        function calcStats(student) {
+            const entries = Object.values(student.attendance || {});
+            const hadir = entries.filter(v => v === 'Hadir').length;
+            const izin = entries.filter(v => v === 'Izin').length;
+            const total = hadir + izin;
+            const target = Math.max(1, Number(student.targetMeetings) || 12);
+            const remaining = Math.max(0, target - total);
+            const percent = total > 0 ? Math.round((hadir / total) * 100) : 0;
+            return { hadir, izin, total, target, remaining, percent };
+        }
+
+        // =========================================
+        // PORTAL ORANG TUA (PRIVASI KETAT)
+        // =========================================
+        function renderOrtuList() {
+            const q = (document.getElementById('ortu-search')?.value || '').toLowerCase().trim();
+            const list = students.filter(s =>
+                (s.name || '').toLowerCase().includes(q) ||
+                (s.subjects || '').toLowerCase().includes(q) ||
+                (s.program || '').toLowerCase().includes(q)
+            );
+            const box = document.getElementById('ortu-list');
+
+            if (list.length === 0) {
+                box.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-sage/30 p-8 text-center space-y-2">
+                        <p class="font-bold text-olive text-sm">Belum ada data murid</p>
+                        <p class="text-xs text-gray-500">Klik <strong>Daftar Murid Baru</strong> atau tambahkan murid melalui <strong>Panel Guru</strong>.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Hanya menampilkan Nama, Program/Kelas, Mapel, dan badge Privat
+            box.innerHTML = list.map(s => {
+                const isSelected = selectedOrtuId === s.id;
+                const isUnlocked = unlockedParentIds.has(s.id);
+                return `
+                    <div onclick="openOrtuDetail('${s.id}')"
+                         class="cursor-pointer bg-white rounded-2xl p-5 border transition shadow-sm hover:shadow-md ${isSelected ? 'border-olive ring-2 ring-olive/20' : 'border-sage/30 hover:border-olive'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-olive text-base leading-snug">${escapeHTML(s.name)}</h3>
+                                <p class="text-xs font-semibold text-amberbrand mt-0.5">${escapeHTML(s.program || 'Les Privat')}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 ${isUnlocked ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sage-soft text-olive border border-sage/30'}">
+                                <i data-lucide="${isUnlocked ? 'unlock' : 'lock'}" class="w-3 h-3"></i>
+                                <span>${isUnlocked ? 'Terbuka' : 'Privat'}</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Mapel: <span class="text-gray-700 font-medium">${escapeHTML(s.subjects || '-')}</span></p>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openOrtuDetail(id) {
+            selectedOrtuId = id;
+            renderOrtuList();
+            renderOrtuDetail(id);
+            document.getElementById('ortu-detail')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeOrtuDetail() {
+            selectedOrtuId = null;
+            document.getElementById('ortu-detail').classList.add('hidden');
+            renderOrtuList();
+        }
+
+        function lockParentView(id) {
+            unlockedParentIds.delete(id);
+            renderOrtuList();
+            renderOrtuDetail(id);
+            showToast('Tampilan laporan dikunci kembali.');
+        }
+
+        function verifyParentPin(id) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            const input = (document.getElementById('parent-pin-input')?.value || '').replace(/\D/g, '');
+            const digits = (s.phone || '').replace(/\D/g, '');
+            const expected = digits.length >= 4 ? digits.slice(-4) : '';
+            const err = document.getElementById('parent-pin-err');
+            if (!expected || input !== expected) {
+                err.textContent = '4 digit terakhir No. HP tidak cocok.';
+                err.classList.remove('hidden');
+                return;
+            }
+            unlockedParentIds.add(id);
+            renderOrtuList();
+            renderOrtuDetail(id);
+            showToast(`Laporan ${s.name} berhasil dibuka.`);
+        }
+
+        function renderOrtuDetail(id) {
+            const s = students.find(x => x.id === id);
+            const box = document.getElementById('ortu-detail');
+            if (!s) return box.classList.add('hidden');
+            box.classList.remove('hidden');
+
+            if (!unlockedParentIds.has(s.id)) {
+                box.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-sage/20 pb-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-olive">${escapeHTML(s.name)}</h3>
+                            <p class="text-xs text-gray-500">${escapeHTML(s.program || 'Les Privat')}</p>
+                        </div>
+                        <button onclick="closeOrtuDetail()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-soft text-olive">Tutup</button>
+                    </div>
+                    <div class="max-w-md mx-auto py-4 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-sage-soft text-olive flex items-center justify-center mx-auto">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="font-bold text-olive">Verifikasi Orang Tua</h4>
+                        <p class="text-xs text-gray-500">Masukkan <strong>4 digit terakhir No. HP wali</strong> untuk membuka ringkasan pertemuan, kegiatan belajar, foto, dan nota SPP.</p>
+                        <div class="flex items-center justify-center gap-2 pt-1">
+                            <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="4 digit akhir"
+                                   onkeydown="if(event.key==='Enter') verifyParentPin('${s.id}')"
+                                   class="w-40 px-3 py-2.5 rounded-xl border border-sage/50 bg-cream text-center font-bold tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-olive/30">
+                            <button onclick="verifyParentPin('${s.id}')" class="px-5 py-2.5 rounded-xl bg-olive hover:bg-olive-dark text-white text-sm font-semibold">Buka</button>
+                        </div>
+                        <p id="parent-pin-err" class="hidden text-xs font-medium text-red-600"></p>
+                    </div>
+                `;
+                lucide.createIcons();
+                setTimeout(() => document.getElementById('parent-pin-input')?.focus(), 50);
+                return;
+            }
+
+            const st = calcStats(s);
+            const logs = Object.entries(s.attendance || {}).sort((a, b) => b[0].localeCompare(a[0]));
+            const acts = [...(Array.isArray(s.activities) ? s.activities : [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            box.innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-sage/20 pb-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase text-emerald-700 flex items-center gap-1"><i data-lucide="unlock" class="w-3.5 h-3.5"></i> Laporan Privat Terverifikasi</p>
+                        <h3 class="text-xl font-extrabold text-olive mt-0.5">${escapeHTML(s.name)}</h3>
+                        <p class="text-xs text-gray-500">${escapeHTML(s.program || 'Les Privat')} &bull; Mapel: ${escapeHTML(s.subjects || '-')} &bull; Wali: <strong>${escapeHTML(s.parentName || '-')}</strong></p>
+                    </div>
+                    <div class="flex gap-2 no-print">
+                        <button onclick="lockParentView('${s.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Kunci Kembali
+                        </button>
+                        <button onclick="closeOrtuDetail()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-soft text-olive">Tutup</button>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Paket -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="p-3 rounded-xl bg-sage-soft border border-sage/30 text-center">
+                        <p class="text-[11px] text-gray-600">Pertemuan</p>
+                        <p class="text-lg font-extrabold text-olive">${st.total} / ${st.target}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-cream border border-sage/30 text-center">
+                        <p class="text-[11px] text-gray-600">Sisa Paket</p>
+                        <p class="text-lg font-extrabold text-amberbrand">${st.remaining}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+                        <p class="text-[11px] text-emerald-700">Hadir</p>
+                        <p class="text-lg font-extrabold text-emerald-800">${st.hadir} (${st.percent}%)</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 text-center">
+                        <p class="text-[11px] text-amber-700">Izin</p>
+                        <p class="text-lg font-extrabold text-amber-800">${st.izin}</p>
+                    </div>
+                </div>
+
+                ${s.practiceNotes ? `
+                    <div class="p-4 rounded-xl bg-sage-soft/60 border border-sage/30">
+                        <h4 class="text-xs font-bold text-olive mb-1">Catatan Latihan di Rumah</h4>
+                        <p class="text-sm text-gray-700">${escapeHTML(s.practiceNotes)}</p>
+                    </div>
+                ` : ''}
+
+                <!-- Riwayat Absensi -->
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold text-olive uppercase tracking-wide">Riwayat Absensi Manual</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${logs.length ? logs.map(([d, v]) => `
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${v === 'Hadir' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                                ${formatDateID(d)}: ${v}
+                            </span>
+                        `).join('') : '<span class="text-xs text-gray-400 italic">Belum ada pertemuan tercatat.</span>'}
+                    </div>
+                </div>
+
+                <!-- Riwayat Kegiatan Belajar + Foto -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-bold text-olive uppercase tracking-wide">Riwayat Kegiatan Belajar (${acts.length})</h4>
+                    ${acts.length ? acts.map(a => `
+                        <div class="p-4 rounded-xl bg-cream border border-sage/30 flex flex-col sm:flex-row gap-3.5">
+                            ${a.photo ? `
+                                <img src="${a.photo}" alt="Foto ${escapeHTML(a.title)}"
+                                     onclick="openLightbox('${a.photo}', '${escapeHTML(a.title)} (${formatDateID(a.date)})')"
+                                     class="w-full sm:w-32 h-36 sm:h-28 object-cover rounded-xl border border-sage/40 cursor-pointer shrink-0 hover:opacity-90 transition">
+                            ` : ''}
+                            <div class="flex-1 space-y-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h5 class="font-bold text-olive text-sm">${escapeHTML(a.title)}</h5>
+                                    <span class="px-2 py-0.5 rounded-md bg-sage-soft text-olive text-[11px] font-semibold">${formatDateID(a.date)}</span>
+                                </div>
+                                ${a.result ? `<p class="text-xs text-gray-700 leading-relaxed">${escapeHTML(a.result)}</p>` : ''}
+                                ${a.practice ? `<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block"><strong>Latihan:</strong> ${escapeHTML(a.practice)}</p>` : ''}
+                            </div>
+                        </div>
+                    `).join('') : '<p class="text-xs text-gray-400 italic">Belum ada kegiatan belajar yang dicatat guru.</p>'}
+                </div>
+
+                <!-- Status SPP & Tombol Nota -->
+                <div class="bg-sage-soft/70 border border-sage/30 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] text-gray-500 font-semibold">Status Pembayaran SPP</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${s.status === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${escapeHTML(s.status || 'Belum Lunas')}</span>
+                            <span class="font-bold text-olive text-sm">${formatRupiah(s.fee)}</span>
+                        </div>
+                    </div>
+                    <button onclick="openReceiptModal('${s.id}')" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-olive hover:bg-olive-dark text-white text-xs sm:text-sm font-semibold">
+                        <i data-lucide="receipt" class="w-4 h-4"></i> Lihat / Cetak Nota SPP
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // =========================================
+        // PANEL GURU
+        // =========================================
+        function renderGuruList() {
+            const today = getTodayStr();
+            const q = (document.getElementById('guru-search')?.value || '').toLowerCase().trim();
+
+            const total = students.length;
+            const hadirToday = students.filter(s => (s.attendance || {})[today] === 'Hadir').length;
+            const lunas = students.filter(s => s.status === 'Lunas').length;
+
+            document.getElementById('guru-stats').innerHTML = `
+                <div class="bg-white p-3.5 rounded-xl border border-sage/30 shadow-sm">
+                    <p class="text-[11px] text-gray-500">Total Murid</p>
+                    <p class="text-xl font-extrabold text-olive">${total}</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-sage/30 shadow-sm">
+                    <p class="text-[11px] text-gray-500">Hadir Hari Ini</p>
+                    <p class="text-xl font-extrabold text-emerald-700">${hadirToday}</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-sage/30 shadow-sm">
+                    <p class="text-[11px] text-gray-500">SPP Lunas</p>
+                    <p class="text-xl font-extrabold text-olive">${lunas}</p>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl border border-sage/30 shadow-sm">
+                    <p class="text-[11px] text-gray-500">Belum Lunas</p>
+                    <p class="text-xl font-extrabold text-red-600">${total - lunas}</p>
+                </div>
+            `;
+
+            const filtered = students.filter(s =>
+                (s.name || '').toLowerCase().includes(q) ||
+                (s.program || '').toLowerCase().includes(q) ||
+                (s.parentName || '').toLowerCase().includes(q)
+            );
+            const box = document.getElementById('guru-list');
+
+            if (!filtered.length) {
+                box.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-sage/30 p-8 text-center text-sm text-gray-500">
+                        Belum ada data murid. Klik <strong>+ Tambah Murid</strong> di atas untuk menambahkan.
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = filtered.map(s => {
+                const st = calcStats(s);
+                const todayStatus = (s.attendance || {})[today] || '';
+                const acts = [...(Array.isArray(s.activities) ? s.activities : [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                return `
+                    <div class="bg-white rounded-2xl border border-sage/30 p-4 sm:p-5 shadow-sm space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-bold text-olive text-base">${escapeHTML(s.name)}</h3>
+                                    <span class="px-2 py-0.5 rounded-md bg-sage-soft text-olive text-[11px] font-semibold">${escapeHTML(s.program || 'Les Privat')}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.status === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">SPP: ${escapeHTML(s.status || 'Belum Lunas')}</span>
+                                    ${todayStatus ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Hari ini: ${todayStatus}</span>` : ''}
+                                </div>
+                                <p class="text-xs text-gray-500">
+                                    Wali: <strong>${escapeHTML(s.parentName || '-')}</strong> (${escapeHTML(s.phone || '-')}) &bull; Paket: <strong>${st.total}/${st.target}</strong> (Sisa ${st.remaining}, Hadir ${st.percent}%) &bull; ${formatRupiah(s.fee)}
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="markAttendance('${s.id}', 'Hadir')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Hadir (${today})</button>
+                                <button onclick="markAttendance('${s.id}', 'Izin')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">+ Izin</button>
+                                <button onclick="resetAttendance('${s.id}')" class="px-3 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold">Reset Hari Ini</button>
+                                <button onclick="openActivitiesModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">+ Kegiatan</button>
+                                <button onclick="toggleSPP('${s.id}')" class="px-3 py-1.5 rounded-lg bg-sage-soft hover:bg-sage/20 text-olive border border-sage/40 text-xs font-semibold">Ubah SPP</button>
+                                <button onclick="openStudentModal('${s.id}', false)" class="px-3 py-1.5 rounded-lg bg-olive hover:bg-olive-dark text-white text-xs font-semibold">Edit</button>
+                                <button onclick="openReceiptModal('${s.id}')" class="px-3 py-1.5 rounded-lg border border-olive text-olive hover:bg-sage-soft text-xs font-semibold">Nota</button>
+                                <button onclick="confirmDeleteStudent('${s.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Hapus</button>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Ringkas Kegiatan + Thumbnail + Ganti Foto Cepat -->
+                        <div class="pt-3 border-t border-sage/20 space-y-2">
+                            <p class="text-[11px] font-bold text-olive uppercase tracking-wide">Kegiatan Tersimpan (${acts.length})</p>
+                            ${acts.length ? `
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                    ${acts.map(a => `
+                                        <div class="p-3 rounded-xl bg-cream border border-sage/30 flex items-start gap-3">
+                                            ${a.photo ? `
+                                                <img src="${a.photo}" alt="Thumbnail" onclick="openLightbox('${a.photo}', '${escapeHTML(a.title)}')"
+                                                     class="w-16 h-16 object-cover rounded-lg border border-sage/40 shrink-0 cursor-pointer">
+                                            ` : `
+                                                <div class="w-16 h-16 rounded-lg bg-sage-soft border border-dashed border-sage flex items-center justify-center text-sage shrink-0">
+                                                    <i data-lucide="image" class="w-5 h-5"></i>
+                                                </div>
+                                            `}
+                                            <div class="flex-1 min-w-0 space-y-1">
+                                                <p class="text-xs font-bold text-olive truncate">${escapeHTML(a.title)}</p>
+                                                <p class="text-[11px] text-gray-500">${formatDateID(a.date)}</p>
+                                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                                    <button onclick="triggerQuickPhotoChange('${s.id}', '${a.id}')"
+                                                            class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                                                        Ganti Foto
+                                                    </button>
+                                                    <button onclick="confirmDeleteActivity('${s.id}', '${a.id}')"
+                                                            class="px-2 py-1 rounded-md bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold">
+                                                        Hapus Kegiatan
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : '<p class="text-xs text-gray-400 italic">Belum ada kegiatan. Klik <strong>+ Kegiatan</strong> untuk menambahkan materi &amp; foto.</p>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================
+        // ABSENSI & SPP
+        // =========================================
+        function markAttendance(id, status) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            const today = getTodayStr();
+            const st = calcStats(s);
+            s.attendance = s.attendance || {};
+            if (!s.attendance[today] && st.total >= st.target) {
+                return showToast('Kuota paket pertemuan sudah penuh. Tambah target di Edit.', 'warn');
+            }
+            s.attendance[today] = status;
+            saveAll();
+            renderGuruList();
+            if (selectedOrtuId === id) renderOrtuDetail(id);
+            showToast(`${s.name}: ${status} (${formatDateID(today)}) disimpan.`);
+        }
+
+        function resetAttendance(id) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            const today = getTodayStr();
+            if (s.attendance && today in s.attendance) {
+                delete s.attendance[today];
+                saveAll();
+                renderGuruList();
+                if (selectedOrtuId === id) renderOrtuDetail(id);
+                showToast(`Absensi hari ini untuk ${s.name} direset.`);
+            } else {
+                showToast('Belum ada absensi hari ini.', 'warn');
+            }
+        }
+
+        function toggleSPP(id) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            s.status = s.status === 'Lunas' ? 'Belum Lunas' : 'Lunas';
+            saveAll();
+            renderGuruList();
+            if (selectedOrtuId === id) renderOrtuDetail(id);
+            showToast(`Status SPP ${s.name}: ${s.status}`);
+        }
+
+        // =========================================
+        // MODAL TAMBAH / EDIT MURID
+        // =========================================
+        function openStudentModal(id = null, forReg = false) {
+            isRegistrationMode = forReg;
+            const s = id ? students.find(x => x.id === id) : null;
+            document.getElementById('student-modal-title').textContent = forReg ? 'Daftar Murid Baru' : s ? 'Edit Data Murid' : 'Tambah Murid Baru';
+            document.getElementById('f-id').value = s ? s.id : '';
+            document.getElementById('f-name').value = s ? s.name : '';
+            document.getElementById('f-program').value = s ? (s.program || 'Les Privat') : 'Les Privat';
+            document.getElementById('f-subjects').value = s ? (s.subjects || '') : '';
+            document.getElementById('f-parent').value = s ? (s.parentName || '') : '';
+            document.getElementById('f-phone').value = s ? (s.phone || '') : '';
+            document.getElementById('f-target').value = s ? (s.targetMeetings || 12) : 12;
+            document.getElementById('f-fee').value = s ? (s.fee || 250000) : 250000;
+            document.getElementById('f-status').value = s ? (s.status || 'Belum Lunas') : 'Belum Lunas';
+            document.getElementById('f-practice').value = s ? (s.practiceNotes || '') : '';
+            document.getElementById('f-status-group').classList.toggle('hidden', forReg);
+            document.getElementById('modal-student').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('modal-student').classList.add('hidden');
+            isRegistrationMode = false;
+        }
+
+        function handleSaveStudent(e) {
+            e.preventDefault();
+            const id = document.getElementById('f-id').value;
+            const existing = id ? students.find(x => x.id === id) : null;
+            const obj = {
+                id: id || 'm_' + Date.now(),
+                name: document.getElementById('f-name').value.trim(),
+                program: document.getElementById('f-program').value.trim() || 'Les Privat',
+                subjects: document.getElementById('f-subjects').value.trim(),
+                parentName: document.getElementById('f-parent').value.trim(),
+                phone: document.getElementById('f-phone').value.trim(),
+                targetMeetings: Math.max(1, Number(document.getElementById('f-target').value) || 12),
+                fee: Math.max(0, Number(document.getElementById('f-fee').value) || 0),
+                status: isRegistrationMode ? 'Belum Lunas' : document.getElementById('f-status').value,
+                practiceNotes: document.getElementById('f-practice').value.trim(),
+                attendance: existing ? (existing.attendance || {}) : {},
+                activities: existing && Array.isArray(existing.activities) ? existing.activities : []
+            };
+
+            if (existing) {
+                const idx = students.findIndex(x => x.id === id);
+                students[idx] = obj;
+            } else {
+                students.unshift(obj);
+            }
+            saveAll();
+            closeStudentModal();
+            renderOrtuList();
+            if (isTeacherAuthenticated) renderGuruList();
+            if (selectedOrtuId === obj.id) renderOrtuDetail(obj.id);
+            showToast(existing ? 'Data murid diperbarui.' : 'Murid baru berhasil ditambahkan!');
+        }
+
+        // =========================================
+        // MODAL KEGIATAN & KOMPRESI FOTO (800px, 0.72)
+        // =========================================
+        function openActivitiesModal(studentId) {
+            const s = students.find(x => x.id === studentId);
+            if (!s) return;
+            document.getElementById('act-student-id').value = studentId;
+            document.getElementById('act-student-name').textContent = `${s.name} • ${s.program || 'Les Privat'}`;
+            document.getElementById('act-date').value = getTodayStr();
+            document.getElementById('act-title').value = '';
+            document.getElementById('act-result').value = '';
+            document.getElementById('act-practice').value = '';
+            clearPendingActivityPhoto();
+            document.getElementById('modal-activities').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeActivitiesModal() {
+            document.getElementById('modal-activities').classList.add('hidden');
+            clearPendingActivityPhoto();
+        }
+
+        async function handleActivityPhotoInput(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                pendingActivityPhoto = await compressImageFile(file, 800, 0.72, 'image/jpeg');
+                document.getElementById('act-photo-preview').src = pendingActivityPhoto;
+                document.getElementById('act-photo-preview-wrap').classList.remove('hidden');
+                document.getElementById('act-photo-remove-btn').classList.remove('hidden');
+                document.getElementById('act-photo-btn-label').textContent = 'Ganti Foto Kegiatan';
+                showToast('Foto siap disimpan (terkompresi otomatis).');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+            event.target.value = '';
+        }
+
+        function clearPendingActivityPhoto() {
+            pendingActivityPhoto = '';
+            document.getElementById('act-photo-preview').src = '';
+            document.getElementById('act-photo-preview-wrap').classList.add('hidden');
+            document.getElementById('act-photo-remove-btn').classList.add('hidden');
+            document.getElementById('act-photo-btn-label').textContent = 'Upload Foto Kegiatan';
+        }
+
+        function handleAddActivity(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('act-student-id').value;
+            const s = students.find(x => x.id === studentId);
+            if (!s) return;
+            if (!Array.isArray(s.activities)) s.activities = [];
+            s.activities.unshift({
+                id: 'act_' + Date.now(),
+                date: document.getElementById('act-date').value || getTodayStr(),
+                title: document.getElementById('act-title').value.trim(),
+                result: document.getElementById('act-result').value.trim(),
+                practice: document.getElementById('act-practice').value.trim(),
+                photo: pendingActivityPhoto || ''
+            });
+            saveAll();
+            closeActivitiesModal();
+            renderGuruList();
+            if (selectedOrtuId === studentId) renderOrtuDetail(studentId);
+            showToast(`Kegiatan berhasil disimpan untuk ${s.name}.`);
+        }
+
+        function triggerQuickPhotoChange(studentId, actId) {
+            quickPhotoTarget = { studentId, actId };
+            document.getElementById('quick-photo-input').click();
+        }
+
+        async function handleQuickPhotoSelected(event) {
+            const file = event.target.files?.[0];
+            if (!file || !quickPhotoTarget.studentId) return;
+            try {
+                const compressed = await compressImageFile(file, 800, 0.72, 'image/jpeg');
+                const s = students.find(x => x.id === quickPhotoTarget.studentId);
+                const act = s?.activities?.find(a => a.id === quickPhotoTarget.actId);
+                if (act) {
+                    act.photo = compressed;
+                    saveAll();
+                    renderGuruList();
+                    if (selectedOrtuId === s.id) renderOrtuDetail(s.id);
+                    showToast('Foto kegiatan berhasil diganti!');
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+            event.target.value = '';
+        }
+
+        // =========================================
+        // KONFIRMASI HAPUS MURID / KEGIATAN
+        // =========================================
+        function confirmDeleteStudent(id) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            deleteTarget = { type: 'student', studentId: id };
+            document.getElementById('confirm-delete-text').textContent = `Hapus data murid "${s.name}" beserta seluruh kegiatan dan absensinya?`;
+            document.getElementById('modal-confirm-delete').classList.remove('hidden');
+        }
+
+        function confirmDeleteActivity(studentId, actId) {
+            deleteTarget = { type: 'activity', studentId, actId };
+            document.getElementById('confirm-delete-text').textContent = 'Hapus catatan kegiatan ini beserta fotonya?';
+            document.getElementById('modal-confirm-delete').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            deleteTarget = null;
+            document.getElementById('modal-confirm-delete').classList.add('hidden');
+        }
+
+        function executeConfirmDelete() {
+            if (!deleteTarget) return;
+            if (deleteTarget.type === 'student') {
+                students = students.filter(x => x.id !== deleteTarget.studentId);
+                unlockedParentIds.delete(deleteTarget.studentId);
+                if (selectedOrtuId === deleteTarget.studentId) {
+                    selectedOrtuId = null;
+                    document.getElementById('ortu-detail').classList.add('hidden');
+                }
+                showToast('Data murid dihapus.');
+            } else {
+                const s = students.find(x => x.id === deleteTarget.studentId);
+                if (s && Array.isArray(s.activities)) {
+                    s.activities = s.activities.filter(a => a.id !== deleteTarget.actId);
+                }
+                showToast('Kegiatan dihapus.');
+            }
+            saveAll();
+            closeDeleteModal();
+            renderOrtuList();
+            renderGuruList();
+            if (selectedOrtuId) renderOrtuDetail(selectedOrtuId);
+        }
+
+        // =========================================
+        // CLOUD CONFIG MODAL
+        // =========================================
+        function openCloudModal() {
+            document.getElementById('cloud-config-textarea').value = localStorage.getItem(KEY_CLOUD) || '';
+            document.getElementById('cloud-config-error').classList.add('hidden');
+            document.getElementById('modal-cloud').classList.remove('hidden');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('modal-cloud').classList.add('hidden');
+        }
+
+        function saveCloudConfig() {
+            const raw = document.getElementById('cloud-config-textarea').value.trim();
+            const err = document.getElementById('cloud-config-error');
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) throw new Error('Harus memuat apiKey dan projectId.');
+                localStorage.setItem(KEY_CLOUD, JSON.stringify(parsed));
+                closeCloudModal();
+                showToast('Config Cloud disimpan. Memuat ulang...');
+                setTimeout(() => location.reload(), 800);
+            } catch (e) {
+                err.textContent = 'JSON tidak valid: ' + e.message;
+                err.classList.remove('hidden');
+            }
+        }
+
+        function clearCloudConfig() {
+            localStorage.removeItem(KEY_CLOUD);
+            closeCloudModal();
+            showToast('Config Cloud dihapus. Kembali ke Mode Lokal.');
+            setTimeout(() => location.reload(), 800);
+        }
+
+        // =========================================
+        // NOTA SPP SIAP CETAK (1 REKENING MANDIRI)
+        // =========================================
+        function openReceiptModal(id) {
+            const s = students.find(x => x.id === id);
+            if (!s) return;
+            const st = calcStats(s);
+            const today = formatDateID(getTodayStr());
+            const activeLogo = customLogo || 'logo.png';
+
+            document.getElementById('receipt-body').innerHTML = `
+                <div class="text-center border-b-2 border-dashed border-sage/50 pb-4 space-y-1">
+                    <img src="${activeLogo}" alt="Logo" onerror="this.style.display='none'" class="w-12 h-12 object-contain mx-auto mb-1 rounded-xl">
+                    <h2 class="text-lg font-extrabold text-olive">Bayuangga Learning Center</h2>
+                    <p class="text-[11px] text-gray-500">Jl. Taman Tirta Blok OO, Probolinggo</p>
+                    <span class="mt-2 inline-block px-3 py-0.5 rounded-full text-[11px] font-bold ${s.status === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                        NOTA SPP &bull; ${escapeHTML(s.status || 'Belum Lunas')}
+                    </span>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-gray-500">Tanggal Cetak</span><span class="font-semibold">${today}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Nama Murid</span><span class="font-bold text-gray-900">${escapeHTML(s.name)}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Program</span><span class="font-semibold">${escapeHTML(s.program || 'Les Privat')}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Paket Pertemuan</span><span class="font-semibold">${st.total} / ${st.target} (Sisa: ${st.remaining})</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Status SPP</span><span class="font-bold">${escapeHTML(s.status || 'Belum Lunas')}</span></div>
+                </div>
+                <div class="border-t-2 border-dashed border-sage/50 pt-3 flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-600 uppercase">Total SPP</span>
+                    <span class="text-xl font-extrabold text-olive">${formatRupiah(s.fee)}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-sage-soft/70 border border-sage/30 text-[11px] text-gray-700">
+                    <p class="font-bold text-olive">Rekening Pembayaran Resmi:</p>
+                    <p>${BANK_INFO.bank}: <strong>${BANK_INFO.account}</strong> a.n. <strong>${BANK_INFO.holder}</strong></p>
+                </div>
+            `;
+            document.getElementById('receipt-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('receipt-modal').classList.add('hidden');
+        }
+
+        // =========================================
+        // LIGHTBOX FOTO
+        // =========================================
+        function openLightbox(src, caption = '') {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            document.getElementById('modal-lightbox').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeLightbox() {
+            document.getElementById('modal-lightbox').classList.add('hidden');
+        }
+
+        // Inisialisasi
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocal();
+            renderOrtuList();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
